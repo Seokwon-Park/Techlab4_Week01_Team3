@@ -31,6 +31,210 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
+#ifdef _DEBUG
+int main()
+{
+    HINSTANCE hInstance = GetModuleHandle(nullptr);
+
+    // 1. Window Class 등록
+    WNDCLASS wc{};
+    wc.lpfnWndProc = WndProc;
+    wc.hInstance = hInstance;
+    wc.lpszClassName = L"TestWindowClass";
+    wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+
+    RegisterClass(&wc);
+
+    // 2. Window 생성
+    HWND hWnd = CreateWindowEx(
+        0,
+        wc.lpszClassName,
+        L"My Window",
+        WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        1024,
+        1024,
+        nullptr,
+        nullptr,
+        hInstance,
+        nullptr
+    );
+
+    if (!hWnd)
+        return -1;
+
+    // 3. Window 표시
+    ShowWindow(hWnd, SW_SHOW);
+    UpdateWindow(hWnd);
+
+    URenderer renderer;
+    renderer.Create(hWnd);
+    renderer.CreateShader();
+    renderer.CreateConstantBuffer();
+    renderer.CreateSphereBuffer();
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    ImGui_ImplWin32_Init((void*)hWnd);
+    ImGui_ImplDX11_Init(renderer.Device, renderer.DeviceContext);
+
+    BallManager ballMng;
+    ballMng.Init(2000);
+
+    int TargetBallCount = 5;
+    bool bIsExit = false;
+    bool bEnableGravity = false;
+
+    const int targetFPS = 60;
+    const double targetFrameTime = 1000.0 / targetFPS;
+    LARGE_INTEGER frequency, startTime, endTime;
+    QueryPerformanceFrequency(&frequency);
+
+    while (bIsExit == false)
+    {
+        QueryPerformanceCounter(&startTime);
+
+        MSG msg;
+        while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+            if (msg.message == WM_QUIT) bIsExit = true;
+        }
+        if (bIsExit) break;
+
+        int currentCount = ballMng.Size;
+
+        // 볼 추가 및 제거
+        while (currentCount < TargetBallCount)
+        {
+            ballMng.Add(new UBall());
+            currentCount++;
+        }
+
+        while (currentCount > TargetBallCount && currentCount > 0)
+        {
+            int removeIndex = rand() % currentCount;
+            delete ballMng.Data[removeIndex];
+            ballMng.RemoveBall(removeIndex);
+            currentCount--;
+        }
+
+        // 중력 업데이트
+        FVector gravity(0.0f, -0.001f, 0.0f);
+
+        for (int i = 0; i < ballMng.Size; ++i)
+        {
+            UBall* ball = (UBall*)ballMng.Data[i];
+            if (bEnableGravity) ball->ApplyVelocity(gravity);
+            ball->UpdatePrimitive(0.0f);
+        }
+
+        // 충돌 업데이트
+        for (int i = 0; i < ballMng.Size; ++i)
+        {
+            for (int j = i + 1; j < ballMng.Size; ++j)
+            {
+                ballMng.Data[i]->HandleCollision(ballMng.Data[j]);
+            }
+        }
+
+        // 분할 및 소멸
+        if (UBall::bEnableSplit)
+        {
+            int processCount = ballMng.Size;
+
+            for (int i = 0; i < processCount; ++i)
+            {
+                UBall* ball = (UBall*)ballMng.Data[i];
+                if (!ball) continue;
+
+                if (ball->HitCount >= 10)
+                {
+                    float newRadius = ball->Radius * 0.5f;
+
+                    if (newRadius < 0.03f)
+                    {
+                        delete ball;
+                        ballMng.RemoveBall(i);
+                        i--;
+                        processCount--;
+                    }
+                    else
+                    {
+                        ball->Radius = newRadius;
+                        ball->Mass = newRadius;
+                        ball->HitCount = 0;
+
+                        FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
+                        FVector newVelocity = ball->Velocity * -1.0f;
+                        ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
+                    }
+                }
+            }
+            TargetBallCount = ballMng.Size;
+        }
+
+        // 렌더링
+        renderer.Prepare();
+        renderer.PrepareShader();
+
+        for (int i = 0; i < ballMng.Size; ++i)
+        {
+            ballMng.Data[i]->RenderPrimitive(renderer);
+        }
+
+        // ImGui 설정
+        ImGui_ImplDX11_NewFrame();
+        ImGui_ImplWin32_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::Begin("Control Pannel");
+        ImGui::Text("Total Balls: %d", ballMng.Size);
+
+        if (ImGui::InputInt("Number of Balls", &TargetBallCount))
+        {
+            if (TargetBallCount < 0) TargetBallCount = 0;
+        }
+
+        ImGui::Separator();
+        ImGui::Separator();
+        ImGui::Checkbox("Enable Gravity", &bEnableGravity);
+        ImGui::Checkbox("Enable Rotation", &UBall::bEnableRotation);
+        ImGui::Checkbox("Enable Split & Vanish", &UBall::bEnableSplit);
+        ImGui::End();
+
+        ImGui::Render();
+        ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+        renderer.SwapBuffer();
+
+        do
+        {
+            Sleep(0);
+            QueryPerformanceCounter(&endTime);
+            double elapsedTime = (endTime.QuadPart - startTime.QuadPart) * 1000.0 / frequency.QuadPart;
+            if (elapsedTime >= targetFrameTime) break;
+        } while (true);
+    }
+
+    // 종료 정리
+    ballMng.Release();
+
+    ImGui_ImplDX11_Shutdown();
+    ImGui_ImplWin32_Shutdown();
+    ImGui::DestroyContext();
+
+    renderer.ReleaseConstantBuffer();
+    renderer.ReleaseShader();
+    renderer.Release();
+
+    return 0;
+}
+
+#else
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
     WCHAR WindowClass[] = L"JungleWindowClass";
@@ -207,3 +411,5 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     return 0;
 }
+
+#endif
