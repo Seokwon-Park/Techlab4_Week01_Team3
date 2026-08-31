@@ -16,6 +16,8 @@
 #include "FVector.h"
 #include "Sphere.h"
 
+#include "Input.h"
+
 // FVector 연산자 오버로딩
 FVector operator+(const FVector& a, const FVector& b) { return FVector(a.x + b.x, a.y + b.y, a.z + b.z); }
 FVector operator-(const FVector& a, const FVector& b) { return FVector(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -193,6 +195,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     switch (message)
     {
+	case WM_KEYDOWN:
+        FInput::SetKeyDown(wParam, true);
+		if (wParam == VK_ESCAPE)
+		{
+			PostQuitMessage(0);
+		}
+		break;
+
+    case WM_KEYUP:
+        FInput::SetKeyDown(wParam, false);
+        break;
+
     case WM_DESTROY:
         PostQuitMessage(0);
         break;
@@ -631,6 +645,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             ballMng.Data[i]->RenderPrimitive(renderer);
         }
 
+        if (FInput::IsKeyPressed(EKeyCode::Equals))
+        {
+            TargetBallCount++;
+        }
+        else if (FInput::IsKeyPressed(EKeyCode::Minus))
+        {
+            TargetBallCount--;
+            if (TargetBallCount < 0) TargetBallCount = 0;
+        }
+
         //Imgui 설정
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -657,6 +681,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
         renderer.SwapBuffer();
+
+        FInput::UpdateKeyStates();
 
         do
         {
