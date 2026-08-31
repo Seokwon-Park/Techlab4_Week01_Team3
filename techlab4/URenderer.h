@@ -1,0 +1,56 @@
+#pragma once
+#pragma once
+
+#include <windows.h>
+#include <d3d11.h>
+#include "FVector.h"
+#include "FVertexSimple.h"
+
+class URenderer
+{
+public:
+    struct FConstants
+    {
+        FVector Offset;
+        float Scale;
+        FVector Rotation;
+        float Padding;
+    };
+
+    ID3D11Device* Device = nullptr;
+    ID3D11DeviceContext* DeviceContext = nullptr;
+    IDXGISwapChain* SwapChain = nullptr;
+    ID3D11Texture2D* FrameBuffer = nullptr;
+    ID3D11RenderTargetView* FrameBufferRTV = nullptr;
+    ID3D11RasterizerState* RasterizerState = nullptr;
+    ID3D11Buffer* ConstantBuffer = nullptr;
+    FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f };
+    D3D11_VIEWPORT ViewportInfo;
+    ID3D11VertexShader* SimpleVertexShader = nullptr;
+    ID3D11PixelShader* SimplePixelShader = nullptr;
+    ID3D11InputLayout* SimpleInputLayout = nullptr;
+    unsigned int Stride = 0;
+    ID3D11Buffer* VertexBufferSphere = nullptr;
+    UINT NumVerticesSphere = 0;
+
+    void Create(HWND hWindow);
+    void Prepare();
+    void PrepareShader();
+    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
+    void CreateSphereBuffer();
+    void CreateDeviceAndSwapChain(HWND hWindow);
+    void ReleaseDeviceAndSwapChain();
+    void CreateFrameBuffer();
+    void ReleaseFrameBuffer();
+    void CreateRasterizerState();
+    void ReleaseRasterizerState();
+    void Release();
+    void SwapBuffer();
+    void CreateShader();
+    void ReleaseShader();
+    ID3D11Buffer* CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth);
+    void ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer);
+    void CreateConstantBuffer();
+    void ReleaseConstantBuffer();
+    void UpdateConstant(FVector Offset, float Scale, FVector Rotation);
+};
