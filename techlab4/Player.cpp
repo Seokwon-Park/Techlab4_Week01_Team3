@@ -5,12 +5,14 @@ void APlayer::Update(float dt)
 {
 	if(FInput::IsKeyDown(Key1))
 	{
-		Primitive->ApplyVelocity(FVector(-Speed, 0.0f, 0.0f));
+		if (Bar->Location.y + Bar->Scale.y / 2 > 450) return;
+		Bar->ApplyVelocity(FVector(0.0f, Speed, 0.0f));
 	}
 	if(FInput::IsKeyDown(Key2))
 	{
-		Primitive->ApplyVelocity(FVector(Speed, 0.0f, 0.0f));
+		if (Bar->Location.y - Bar->Scale.y / 2 < -450) return;
+		Bar->ApplyVelocity(FVector(0.0f, -Speed, 0.0f));
 	}
 
-	Primitive->UpdatePrimitive(dt);
+	Bar->UpdatePrimitive(dt);
 }

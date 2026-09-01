@@ -208,18 +208,26 @@ void URenderer::ReleaseConstantBuffer()
     if (ProjectionBuffer) { ProjectionBuffer->Release(); ProjectionBuffer = nullptr; }
 }
 
-void URenderer::UpdateConstant(FVector Offset, float Scale, FVector Rotation)
+void URenderer::UpdateConstant(FVector Position, FVector Rotation, FVector Scale)
 {
     if (ConstantBuffer)
     {
         D3D11_MAPPED_SUBRESOURCE constantbufferMSR;
         DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &constantbufferMSR);
-        FConstants* constants = (FConstants*)constantbufferMSR.pData;
-        {
-            constants->Offset = Offset;
-            constants->Scale = Scale;
-            constants->Rotation = Rotation;
-        }
+        DirectX::XMMATRIX translation = DirectX::XMMatrixTranslation(Position.x, Position.y, Position.z);
+        DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(Rotation.x), 
+            DirectX::XMConvertToRadians(Rotation.y), 
+            DirectX::XMConvertToRadians(Rotation.z));
+        DirectX::XMMATRIX scale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
+
+        DirectX::XMMATRIX worldMatrix = scale * rotation * translation;
+        WorldMatrix = DirectX::XMMatrixTranspose(worldMatrix);
+
+
+        D3D11_MAPPED_SUBRESOURCE mappedResource{};
+        HRESULT hr = DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+        memcpy(mappedResource.pData, &WorldMatrix, sizeof(DirectX::XMMATRIX));
+
         DeviceContext->Unmap(ConstantBuffer, 0);
     }
 }
@@ -229,7 +237,7 @@ void URenderer::UpdateProjection(float OrthographicsSize, float AspectRatio)
     float Half = OrthographicsSize / 2.0f;
     DirectX::XMMATRIX orthoMatrix = DirectX::XMMatrixOrthographicOffCenterLH(-Half * AspectRatio , Half * AspectRatio, -Half, Half, 0.0f, 1.0f);
 
-    DirectX::XMMATRIX transposedMatrix = XMMatrixTranspose(orthoMatrix);
+    DirectX::XMMATRIX transposedMatrix = DirectX::XMMatrixTranspose(orthoMatrix);
 	ProjectionMatrix = transposedMatrix;
 
     D3D11_MAPPED_SUBRESOURCE mappedResource{};

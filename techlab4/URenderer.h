@@ -37,6 +37,7 @@ public:
     UINT NumVerticesSphere = 0;
     UINT NumVerticesQuad = 0;
 
+    DirectX::XMMATRIX WorldMatrix;
     DirectX::XMMATRIX ProjectionMatrix;
 
     void Create(HWND hWindow);
@@ -60,6 +61,6 @@ public:
     void CreateConstantBuffer();
     void CreateProjectionBuffer();
     void ReleaseConstantBuffer();
-    void UpdateConstant(FVector Offset, float Scale, FVector Rotation);
+    void UpdateConstant(FVector Position, FVector Rotation, FVector Scale);
     void UpdateProjection(float InWidth, float InHeight);
 };
