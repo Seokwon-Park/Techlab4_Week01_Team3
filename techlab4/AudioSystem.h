@@ -20,7 +20,7 @@ public:
 	UAudioSystem(const UAudioSystem&) = delete;
 	UAudioSystem& operator=(const UAudioSystem&) = delete;
 
-	static bool Initialize(int InMaxChannels = 512, unsigned int InFlagBits = 0);
+	static bool Init(int InMaxChannels = 512, unsigned int InFlagBits = 0);
 	static void Shutdown();
 	static void Update();
 
