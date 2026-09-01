@@ -11,11 +11,12 @@
 
 #include "URenderer.h"
 #include "UBall.h"
-#include "BallManager.h"
+#include "PrimitiveManager.h"
 #include "Player.h"
 #include "Random.h"
 #include "Bar.h"
 #include "Input.h"
+#include "UBrick.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
 
@@ -91,6 +92,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #ifdef _DEBUG
 int main()
 {
+
     HINSTANCE hInstance = GetModuleHandle(nullptr);
 
     // 1. Window Class 등록
@@ -103,7 +105,7 @@ int main()
     RegisterClass(&wc);
 
     const int width = 1600;
-	const int height = 900;
+    const int height = 900;
 
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
@@ -144,10 +146,10 @@ int main()
     ImGui_ImplWin32_Init((void*)hWnd);
     ImGui_ImplDX11_Init(renderer.Device, renderer.DeviceContext);
 
-    BallManager ballMng;
+    PrimitiveManager ballMng;
     ballMng.Init(2000);
 
-    int TargetBallCount = 5;
+    int TargetBallCount = 2;
     bool bIsExit = false;
     bool bEnableGravity = false;
 
@@ -157,12 +159,39 @@ int main()
     QueryPerformanceFrequency(&frequency);
 
     UBar bar;
-	bar.Location = FVector(-700.0f, 0.0f, 0.0f);
+    bar.Location = FVector(-700.0f, 0.0f, 0.0f);
     UBar bar2;
-	bar2.Location = FVector(700.0f, 0.0f, 0.0f);
+    bar2.Location = FVector(700.0f, 0.0f, 0.0f);
+
+    PrimitiveManager brickMng;
+    brickMng.Init(500);
+
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 5; j++)
+        {
+            float x = -200.0f + j * 100.0f;
+            float y = -300.0f + i * 150.0f;
+            UBrick* brick = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
+            brickMng.Add(brick);
+        }
+    }
+
+    UBall* ball1 = new UBall({ -600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
+    ballMng.Add(ball1);
+    UBall* ball2 = new UBall({ 600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
+    ballMng.Add(ball2);
+
+    //UBrick brick1({ -100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick2({ 100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick3({ -100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick4({ 100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick5({ -100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick6({ 100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
+
     APlayer player1;
     APlayer player2;
-    float Speed = 500.0f;
+    float Speed = 1000.0f;
     player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
     player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
 
@@ -187,20 +216,20 @@ int main()
 
         int currentCount = ballMng.Size;
 
-        // 볼 추가 및 제거
-        while (currentCount < TargetBallCount)
-        {
-            ballMng.Add(new UBall());
-            currentCount++;
-        }
+        //// 볼 추가 및 제거
+        //while (currentCount < TargetBallCount)
+        //{
+        //    ballMng.Add(new UBall());
+        //    currentCount++;
+        //}
 
-        while (currentCount > TargetBallCount && currentCount > 0)
-        {
-            int removeIndex = rand() % currentCount;
-            delete ballMng.Data[removeIndex];
-            ballMng.RemoveBall(removeIndex);
-            currentCount--;
-        }
+        //while (currentCount > TargetBallCount && currentCount > 0)
+        //{
+        //    int removeIndex = rand() % currentCount;
+        //    delete ballMng.Data[removeIndex];
+        //    ballMng.RemovePrimitive(removeIndex);
+        //    currentCount--;
+        //}
 
         // 중력 업데이트
         FVector gravity(0.0f, -0.001f, 0.0f);
@@ -212,12 +241,12 @@ int main()
             ball->UpdatePrimitive(0.0f);
         }
 
-		player1.Update(targetFrameTime/ 1000.0f);
-		player2.Update(targetFrameTime/ 1000.0f);
+        player1.Update(targetFrameTime / 1000.0f);
+        player2.Update(targetFrameTime / 1000.0f);
 
-		UParticleSystem::Update(targetFrameTime / 1000.0f);
-		
-        // 충돌 업데이트
+        UParticleSystem::Update(targetFrameTime / 1000.0f);
+
+        //    // 충돌 업데이트
         for (int i = 0; i < ballMng.Size; ++i)
         {
             for (int j = i + 1; j < ballMng.Size; ++j)
@@ -226,56 +255,95 @@ int main()
             }
         }
 
-        // 분할 및 소멸
-        if (UBall::bEnableSplit)
+        for (int i = 0; i < brickMng.Size; ++i)
         {
-            int processCount = ballMng.Size;
-
-            for (int i = 0; i < processCount; ++i)
-            {
-                UBall* ball = (UBall*)ballMng.Data[i];
-                if (!ball) continue;
-
-                if (ball->HitCount >= 10)
-                {
-                    float newRadius = ball->Radius * 0.5f;
-
-                    if (newRadius < 0.03f)
-                    {
-                        delete ball;
-                        ballMng.RemoveBall(i);
-                        i--;
-                        processCount--;
-                    }
-                    else
-                    {
-                        ball->Radius = newRadius;
-                        ball->Mass = newRadius;
-                        ball->HitCount = 0;
-
-                        FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
-                        FVector newVelocity = ball->Velocity * -1.0f;
-                        ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
-                    }
-                }
-            }
-            TargetBallCount = ballMng.Size;
+            ballMng.Data[0]->HandleCollision(brickMng.Data[i]);
+            ballMng.Data[1]->HandleCollision(brickMng.Data[i]);
         }
+
+        ballMng.Data[0]->HandleCollision(&bar);
+        ballMng.Data[0]->HandleCollision(&bar2);
+        ballMng.Data[1]->HandleCollision(&bar);
+        ballMng.Data[1]->HandleCollision(&bar2);
+
+        for (int i = 0; i < brickMng.Size; ++i)
+        {
+            if (dynamic_cast<UBrick*>(brickMng.Data[i])->BrickLife <= 0)
+            {
+                delete brickMng.Data[i];
+                brickMng.RemovePrimitive(i);
+                i--;
+            }
+        }
+
+        //ballMng.Data[0]->HandleCollision(&brick1);
+        //ballMng.Data[0]->HandleCollision(&brick2);
+        //ballMng.Data[0]->HandleCollision(&brick3);
+        //ballMng.Data[0]->HandleCollision(&brick4);
+        //ballMng.Data[0]->HandleCollision(&brick5);
+        //ballMng.Data[0]->HandleCollision(&brick6);
+
+        //// 분할 및 소멸
+        //if (UBall::bEnableSplit)
+        //{
+        //    int processCount = ballMng.Size;
+
+        //    for (int i = 0; i < processCount; ++i)
+        //    {
+        //        UBall* ball = (UBall*)ballMng.Data[i];
+        //        if (!ball) continue;
+
+        //        if (ball->HitCount >= 10)
+        //        {
+        //            float newRadius = ball->Radius * 0.5f;
+
+        //            if (newRadius < 0.03f)
+        //            {
+        //                delete ball;
+        //                ballMng.RemovePrimitive(i);
+        //                i--;
+        //                processCount--;
+        //            }
+        //            else
+        //            {
+        //                ball->Radius = newRadius;
+        //                ball->Mass = newRadius;
+        //                ball->HitCount = 0;
+
+        //                FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
+        //                FVector newVelocity = ball->Velocity * -1.0f;
+        //                ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
+        //            }
+        //        }
+        //    }
+        //    TargetBallCount = ballMng.Size;
+        //}
 
         // 렌더링
         renderer.Prepare();
         renderer.PrepareShader();
 
-        for (int i = 0; i < ballMng.Size; ++i)
-        {
-            ballMng.Data[i]->RenderPrimitive(renderer);
-        }
-        
         bar.RenderPrimitive(renderer);
         bar2.RenderPrimitive(renderer);
 
         UParticleSystem::Render(renderer);
 
+        for (int i = 0; i < brickMng.Size; ++i)
+        {
+            brickMng.Data[i]->RenderPrimitive(renderer);
+        }
+
+        //brick1.RenderPrimitive(renderer);
+        //brick2.RenderPrimitive(renderer);
+        //brick3.RenderPrimitive(renderer);
+        //brick4.RenderPrimitive(renderer);
+        //brick5.RenderPrimitive(renderer);
+        //brick6.RenderPrimitive(renderer);
+
+        for (int i = 0; i < ballMng.Size; ++i)
+        {
+            ballMng.Data[i]->RenderPrimitive(renderer);
+        }
 
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();
@@ -301,7 +369,6 @@ int main()
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
         renderer.SwapBuffer();
-
         FInput::UpdateInputStates();
 
         do
@@ -312,7 +379,6 @@ int main()
             if (elapsedTime >= targetFrameTime) break;
         } while (true);
     }
-
     UAudioSystem::Shutdown();
 
     // 종료 정리
@@ -332,20 +398,27 @@ int main()
 #else
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
+    const int width = 1600;
+    const int height = 900;
+
     WCHAR WindowClass[] = L"JungleWindowClass";
     WCHAR Title[] = L"Game Tech Lab";
     WNDCLASSW wndclass = { 0, WndProc, 0, 0, 0, 0, 0, 0, 0, WindowClass };
     RegisterClassW(&wndclass);
 
     HWND hWnd = CreateWindowExW(0, WindowClass, Title, WS_POPUP | WS_VISIBLE | WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, 1024, 1024,
+        CW_USEDEFAULT, CW_USEDEFAULT, width, height,
         nullptr, nullptr, hInstance, nullptr);
 
     URenderer renderer;
     renderer.Create(hWnd);
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
+    renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
+    renderer.CreateQuadBuffer();
+
+    renderer.UpdateProjection(height, (float)width / (float)height);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -353,10 +426,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     ImGui_ImplWin32_Init((void*)hWnd);
     ImGui_ImplDX11_Init(renderer.Device, renderer.DeviceContext);
 
-    BallManager ballMng;
+    PrimitiveManager ballMng;
     ballMng.Init(2000);
 
-    int TargetBallCount = 5;
+    int TargetBallCount = 2;
     bool bIsExit = false;
     bool bEnableGravity = false;
 
@@ -364,6 +437,43 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     const double targetFrameTime = 1000.0 / targetFPS;
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
+
+    UBar bar;
+    bar.Location = FVector(-700.0f, 0.0f, 0.0f);
+    UBar bar2;
+    bar2.Location = FVector(700.0f, 0.0f, 0.0f);
+
+    PrimitiveManager brickMng;
+    brickMng.Init(500);
+
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 5; j++)
+        {
+            float x = -200.0f + j * 100.0f;
+            float y = -300.0f + i * 150.0f;
+            UBrick* brick = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
+            brickMng.Add(brick);
+        }
+    }
+
+    UBall* ball1 = new UBall({ -600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
+    ballMng.Add(ball1);
+    UBall* ball2 = new UBall({ 600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
+    ballMng.Add(ball2);
+
+    //UBrick brick1({ -100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick2({ 100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick3({ -100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick4({ 100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick5({ -100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
+    //UBrick brick6({ 100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
+
+    APlayer player1;
+    APlayer player2;
+    float Speed = 1000.0f;
+    player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
+    player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
 
     while (bIsExit == false)
     {
@@ -380,20 +490,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         int currentCount = ballMng.Size;
 
-        // 볼 추가 및 제거
-        while (currentCount < TargetBallCount)
-        {
-            ballMng.Add(new UBall());
-            currentCount++;
-        }
+        //// 볼 추가 및 제거
+        //while (currentCount < TargetBallCount)
+        //{
+        //    ballMng.Add(new UBall());
+        //    currentCount++;
+        //}
 
-        while (currentCount > TargetBallCount && currentCount > 0)
-        {
-            int removeIndex = rand() % currentCount;
-            delete ballMng.Data[removeIndex];
-            ballMng.RemoveBall(removeIndex);
-            currentCount--;
-        }
+        //while (currentCount > TargetBallCount && currentCount > 0)
+        //{
+        //    int removeIndex = rand() % currentCount;
+        //    delete ballMng.Data[removeIndex];
+        //    ballMng.RemovePrimitive(removeIndex);
+        //    currentCount--;
+        //}
 
         // 중력 업데이트
         FVector gravity(0.0f, -0.001f, 0.0f);
@@ -405,54 +515,106 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             ball->UpdatePrimitive(0.0f);
         }
 
-        // 충돌 업데이트
-        for (int i = 0; i < ballMng.Size; ++i)
+        player1.Update(targetFrameTime / 1000.0f);
+        player2.Update(targetFrameTime / 1000.0f);
+
+
+        //    // 충돌 업데이트
+        //    for (int i = 0; i < ballMng.Size; ++i)
+        //    {
+        //        for (int j = i + 1; j < ballMng.Size; ++j)
+        //        {
+        //            ballMng.Data[i]->HandleCollision(ballMng.Data[j]);
+                    //ballMng.Data[i]->HandleCollision(&brick1);
+                    //ballMng.Data[i]->HandleCollision(&brick2);
+        //        }
+        //    }
+
+        for (int i = 0; i < brickMng.Size; ++i)
         {
-            for (int j = i + 1; j < ballMng.Size; ++j)
+            ballMng.Data[0]->HandleCollision(brickMng.Data[i]);
+            ballMng.Data[1]->HandleCollision(brickMng.Data[i]);
+        }
+
+        bar.UpdateBounds();
+        bar2.UpdateBounds();
+
+        ballMng.Data[0]->HandleCollision(&bar);
+        ballMng.Data[0]->HandleCollision(&bar2);
+        ballMng.Data[1]->HandleCollision(&bar);
+        ballMng.Data[1]->HandleCollision(&bar2);
+
+        for (int i = 0; i < brickMng.Size; ++i)
+        {
+            if (dynamic_cast<UBrick*>(brickMng.Data[i])->BrickLife <= 0)
             {
-                ballMng.Data[i]->HandleCollision(ballMng.Data[j]);
+                delete brickMng.Data[i];
+                brickMng.RemovePrimitive(i);
+                i--;
             }
         }
 
-        // 분할 및 소멸
-        if (UBall::bEnableSplit)
-        {
-            int processCount = ballMng.Size;
+        //ballMng.Data[0]->HandleCollision(&brick1);
+        //ballMng.Data[0]->HandleCollision(&brick2);
+        //ballMng.Data[0]->HandleCollision(&brick3);
+        //ballMng.Data[0]->HandleCollision(&brick4);
+        //ballMng.Data[0]->HandleCollision(&brick5);
+        //ballMng.Data[0]->HandleCollision(&brick6);
 
-            for (int i = 0; i < processCount; ++i)
-            {
-                UBall* ball = (UBall*)ballMng.Data[i];
-                if (!ball) continue;
+        //// 분할 및 소멸
+        //if (UBall::bEnableSplit)
+        //{
+        //    int processCount = ballMng.Size;
 
-                if (ball->HitCount >= 10)
-                {
-                    float newRadius = ball->Radius * 0.5f;
+        //    for (int i = 0; i < processCount; ++i)
+        //    {
+        //        UBall* ball = (UBall*)ballMng.Data[i];
+        //        if (!ball) continue;
 
-                    if (newRadius < 0.03f)
-                    {
-                        delete ball;
-                        ballMng.RemoveBall(i);
-                        i--;
-                        processCount--;
-                    }
-                    else
-                    {
-                        ball->Radius = newRadius;
-                        ball->Mass = newRadius;
-                        ball->HitCount = 0;
+        //        if (ball->HitCount >= 10)
+        //        {
+        //            float newRadius = ball->Radius * 0.5f;
 
-                        FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
-                        FVector newVelocity = ball->Velocity * -1.0f;
-                        ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
-                    }
-                }
-            }
-            TargetBallCount = ballMng.Size;
-        }
+        //            if (newRadius < 0.03f)
+        //            {
+        //                delete ball;
+        //                ballMng.RemovePrimitive(i);
+        //                i--;
+        //                processCount--;
+        //            }
+        //            else
+        //            {
+        //                ball->Radius = newRadius;
+        //                ball->Mass = newRadius;
+        //                ball->HitCount = 0;
+
+        //                FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
+        //                FVector newVelocity = ball->Velocity * -1.0f;
+        //                ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
+        //            }
+        //        }
+        //    }
+        //    TargetBallCount = ballMng.Size;
+        //}
 
         // 렌더링
         renderer.Prepare();
         renderer.PrepareShader();
+
+        bar.RenderPrimitive(renderer);
+        bar2.RenderPrimitive(renderer);
+
+        for (int i = 0; i < brickMng.Size; ++i)
+        {
+            brickMng.Data[i]->RenderPrimitive(renderer);
+        }
+
+        //brick1.RenderPrimitive(renderer);
+        //brick2.RenderPrimitive(renderer);
+        //brick3.RenderPrimitive(renderer);
+        //brick4.RenderPrimitive(renderer);
+        //brick5.RenderPrimitive(renderer);
+        //brick6.RenderPrimitive(renderer);
 
         for (int i = 0; i < ballMng.Size; ++i)
         {
