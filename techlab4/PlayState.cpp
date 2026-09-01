@@ -5,7 +5,8 @@
 #include <iostream>
 
 PlayState::PlayState()
-{}
+{
+}
 
 PlayState::~PlayState()
 {}

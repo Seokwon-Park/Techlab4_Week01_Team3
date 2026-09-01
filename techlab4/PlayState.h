@@ -1,9 +1,23 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "Bar.h"
+#include "UBall.h"
+#include "UBrick.h"
+#include "PrimitiveManager.h"
+#include "Player.h"
+#include "Random.h"
+#include "AudioSystem.h"
+#include "ParticleSystem.h"
+
 class PlayState :
     public IGameState
 {
 public:
+	PrimitiveManager ballMng;
+	PrimitiveManager brickMng;
+	UBar bar1, bar2;
+	APlayer player1, player2;
+
 	PlayState();
 	virtual ~PlayState();
 

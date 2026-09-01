@@ -137,7 +137,6 @@ int main()
     renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
-
     renderer.UpdateProjection(height, (float)width / (float)height);
 
     IMGUI_CHECKVERSION();
