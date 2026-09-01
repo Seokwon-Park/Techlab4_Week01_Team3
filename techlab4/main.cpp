@@ -19,6 +19,7 @@
 #include "UBrick.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
+#include "GameManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -140,6 +141,14 @@ int main()
 
     renderer.UpdateProjection(height, (float)width / (float)height);
 
+    //renderer에서 아래 항목들을 가져와 TextRenderer에 넣어주기.
+    ID3D11Device* TempDevice = renderer.GetDevice();
+    ID3D11DeviceContext* TempDeviceContext = renderer.GetDeviceContext();
+    IDXGISwapChain* TempSwapChain = renderer.GetSwapChain();
+    ID3D11Texture2D* TempFrameBuffer = renderer.GetFrameBuffer();
+    ID3D11RenderTargetView* TempFrameBufferRTV = renderer.GetFrameBufferRTV();
+    D3D11_VIEWPORT TempViewportInfo = renderer.GetViewportInfo();
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -220,6 +229,8 @@ int main()
         }
         if (bIsExit) break;
 
+        GameManager::GetInstance().Update(0);
+
         int currentCount = ballMng.Size;
 
         //// 볼 추가 및 제거
@@ -253,7 +264,7 @@ int main()
         UParticleSystem::Update(targetFrameTime / 1000.0f);
 
         //    // 충돌 업데이트
-        for (int i = 0; i < ballMng.Size; ++i)
+        /*for (int i = 0; i < ballMng.Size; ++i)
         {
             for (int j = i + 1; j < ballMng.Size; ++j)
             {
@@ -270,7 +281,7 @@ int main()
         ballMng.Data[0]->HandleCollision(&bar);
         ballMng.Data[0]->HandleCollision(&bar2);
         ballMng.Data[1]->HandleCollision(&bar);
-        ballMng.Data[1]->HandleCollision(&bar2);
+        ballMng.Data[1]->HandleCollision(&bar2);*/
 
         for (int i = 0; i < brickMng.Size; ++i)
         {
@@ -326,30 +337,30 @@ int main()
         //}
 
         // 렌더링
-        renderer.Prepare();
-        renderer.PrepareShader();
+        //renderer.Prepare();
+        //renderer.PrepareShader();
 
-        bar.RenderPrimitive(renderer);
-        bar2.RenderPrimitive(renderer);
+        //bar.RenderPrimitive(renderer);
+        //bar2.RenderPrimitive(renderer);
 
-        UParticleSystem::Render(renderer);
+        //UParticleSystem::Render(renderer);
 
-        for (int i = 0; i < brickMng.Size; ++i)
-        {
-            brickMng.Data[i]->RenderPrimitive(renderer);
-        }
+        //for (int i = 0; i < brickMng.Size; ++i)
+        //{
+        //    brickMng.Data[i]->RenderPrimitive(renderer);
+        //}
 
-        //brick1.RenderPrimitive(renderer);
-        //brick2.RenderPrimitive(renderer);
-        //brick3.RenderPrimitive(renderer);
-        //brick4.RenderPrimitive(renderer);
-        //brick5.RenderPrimitive(renderer);
-        //brick6.RenderPrimitive(renderer);
+        ////brick1.RenderPrimitive(renderer);
+        ////brick2.RenderPrimitive(renderer);
+        ////brick3.RenderPrimitive(renderer);
+        ////brick4.RenderPrimitive(renderer);
+        ////brick5.RenderPrimitive(renderer);
+        ////brick6.RenderPrimitive(renderer);
 
-        for (int i = 0; i < ballMng.Size; ++i)
-        {
-            ballMng.Data[i]->RenderPrimitive(renderer);
-        }
+        //for (int i = 0; i < ballMng.Size; ++i)
+        //{
+        //    ballMng.Data[i]->RenderPrimitive(renderer);
+        //}
 
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();

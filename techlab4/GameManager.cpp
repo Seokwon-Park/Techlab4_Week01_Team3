@@ -32,7 +32,7 @@ void GameManager::Update(float t)
 {
 	if (!CurrentState) return;
 
-	/*
+	
 	if (FInput::IsKeyDown(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);
@@ -49,7 +49,7 @@ void GameManager::Update(float t)
 	{
 		ChangeState(EGameState::Credit);
 	}
-	*/
+	
 
 	//현재 스테이트를 업데이트한다.
 	CurrentState->Update(t);
