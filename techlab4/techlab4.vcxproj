@@ -143,6 +143,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="UBall.h" />
+    <ClInclude Include="UBrick.h" />
     <ClInclude Include="UPrimitive.h" />
     <ClInclude Include="URenderer.h" />
   </ItemGroup>
@@ -159,6 +160,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="UBall.cpp" />
+    <ClCompile Include="UBrick.cpp" />
     <ClCompile Include="URenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
