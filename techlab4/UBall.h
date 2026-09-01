@@ -3,6 +3,8 @@
 #include "UPrimitive.h"
 #include <cstdlib>
 #include <cmath>
+#include "Bar.h"
+#include "UBrick.h"
 
 class UBall : public UPrimitive
 {
@@ -28,11 +30,16 @@ public:
     int HitCount;
 
     UBall();
-    UBall(const FVector& inLocation, const FVector& inVelocity, float inRadius);
+    UBall(const FVector& inLocation, const FVector& inVelocity);
     virtual ~UBall();
 
     void UpdatePrimitive(float t) override;
     void RenderPrimitive(URenderer& renderer) override;
     bool HandleCollision(UPrimitive* other) override;
     void ApplyVelocity(const FVector& v) override;
+
+	bool HandleCollisionWithBall(UBall* otherBall);
+	bool HandleCollisionWithBar(UBar* bar);
+	bool HandleCollisionWithBrick(UBrick* brick);
+
 };

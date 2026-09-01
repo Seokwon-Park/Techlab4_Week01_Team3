@@ -127,6 +127,7 @@
   <ItemGroup>
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="Bar.h" />
+    <ClInclude Include="PrimitiveManager.h" />
     <ClInclude Include="FVector.h" />
     <ClInclude Include="FVertexSimple.h" />
     <ClInclude Include="Imgui\imconfig.h" />

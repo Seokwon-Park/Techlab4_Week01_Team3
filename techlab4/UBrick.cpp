@@ -5,7 +5,7 @@
 
 UBrick::UBrick()
 {
-	// TODO: 기본 벽돌 크기 및 타입 설정
+	// TODO: 기본 벽돌 크기, 타입, 텍스쳐, 효과음 설정
 	Location = FVector(0, 0, 0);
 	Rotation = FVector(0, 0, 0);
 	velocity = FVector(0, 0, 0);
@@ -24,11 +24,13 @@ UBrick::UBrick()
 
 UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 {
+	// 벽돌 별 타입에 따라 다른 타입, 텍스쳐,효과음, BrickLife 설정	
 	Location = inLocation;
 	Width = width;
 	Height = height;
 	Type = type;
-	BrickLife = 1;
+	// TODO: Type에 따라 BrickLife 설정
+	BrickLife = Type;
 
 	Rotation = FVector(0, 0, 0);
 	Scale = FVector(Width, Height, 1.0f);
@@ -49,7 +51,6 @@ UBrick::~UBrick()
 
 void UBrick::UpdatePrimitive(float t)
 {
-	// TODO: BrickLife 확인 후 벽돌 상태 업데이트
 }
 
 void UBrick::RenderPrimitive(URenderer& renderer)
@@ -63,9 +64,8 @@ bool UBrick::HandleCollision(UPrimitive* other)
 	// TODO : Ball-Brick 충돌 처리 구현
 	UBall* otherBall = dynamic_cast<UBall*>(other);
 	if (!otherBall) return false;
-
-	// TODO: Ball이 Brick과 충돌 시 해당 함수 호출, BrickLife 감소, Ball 반사 처리
-	return false;
+	BrickLife--;
+	return true;
 }
 
 void UBrick::ApplyVelocity(const FVector& v)
