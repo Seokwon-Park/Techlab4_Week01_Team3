@@ -32,5 +32,5 @@ private:
 	EKeyCode Key2 = EKeyCode::D;
 	float Speed = 0.1f;
 	int PlayerID = 0;
-	int HP = 0
+	int HP = 0;
 };
