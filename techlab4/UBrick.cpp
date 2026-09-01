@@ -1,34 +1,47 @@
 #include "UBrick.h"
-#include "URenderer.h"
 #include "UBall.h"
+#include "URenderer.h"
+
 
 UBrick::UBrick()
 {
+	// TODO: 기본 벽돌 크기, 타입, 텍스쳐, 효과음 설정
 	Location = FVector(0, 0, 0);
 	Rotation = FVector(0, 0, 0);
-	Scale = FVector(1, 1, 1);
+	velocity = FVector(0, 0, 0);
+	Type = 1;
+	BrickLife = 1;
 
-    MaxX = getMaxX();
-    MinX = getMinX();
-    MaxY = getMaxY();
-    MinY = getMinY();
-    Type = 1;
-    BrickLife= 1;
+	Width = 50.0f;
+	Height = 100.0f;
+	Scale = FVector(Width, Height, 1.0f);
+
+	MaxX = Location.x + Scale.x / 2.0f;
+	MinX = Location.x - Scale.x / 2.0f;
+	MaxY = Location.y + Scale.y / 2.0f;
+	MinY = Location.y - Scale.y / 2.0f;
 }
 
-UBrick::UBrick(const FVector& inLocation, float Width, float Height, int type)
+UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 {
-    Location = inLocation;
-    Rotation = FVector(0, 0, 0);
-    Scale = FVector(1, 1, 1);
-
-    MaxX = getMaxX();
-    MinX = getMinX();
-    MaxY = getMaxY();
-    MinY = getMinY();
+	// 벽돌 별 타입에 따라 다른 타입, 텍스쳐,효과음, BrickLife 설정	
+	Location = inLocation;
+	Width = width;
+	Height = height;
 	Type = type;
-	BrickLife = type;
+	// TODO: Type에 따라 BrickLife 설정
+	BrickLife = Type;
 
+	Rotation = FVector(0, 0, 0);
+	Scale = FVector(Width, Height, 1.0f);
+
+	MaxX = Location.x + Scale.x / 2.0f;
+	MinX = Location.x - Scale.x / 2.0f;
+	MaxY = Location.y + Scale.y / 2.0f;
+	MinY = Location.y - Scale.y / 2.0f;
+
+	Rotation = FVector(0, 0, 0);
+	velocity = FVector(0, 0, 0);
 
 }
 
@@ -38,77 +51,24 @@ UBrick::~UBrick()
 
 void UBrick::UpdatePrimitive(float t)
 {
-	//TODO: hit count 확인 후 brick 제거 여부 결정
 }
 
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
-    // TODO : 사각형 렌더링 구현 후 수정
-    //renderer.UpdateConstant(Location, Radius, Rotation);
-    //renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere);
+	renderer.UpdateConstant(Location, Rotation, Scale);
+	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
 }
 
 bool UBrick::HandleCollision(UPrimitive* other)
 {
-    // TODO: Ball에서 충돌 메시지 받아 처리
-    //if (UBall* otherBall = dynamic_cast<UBall*>(other))
-    //{
-    //    FVector delta = Location - otherBall->Location;
-    //    float distSqr = LengthSqr(delta);
-    //    float sumRadius = Radius + otherBall->Radius;
-
-    //    if (distSqr <= sumRadius * sumRadius)
-    //    {
-    //        float dist = sqrtf(distSqr);
-    //        if (dist < 0.0001f) return false;
-
-    //        FVector normal = delta / dist;
-    //        float overlap = sumRadius - dist;
-    //        FVector correction = normal * (overlap * 0.5f);
-    //        Location = Location + correction;
-    //        otherBall->Location = otherBall->Location - correction;
-
-    //        FVector relVel = Velocity - otherBall->Velocity;
-    //        float velAlongNormal = Dot(relVel, normal);
-
-    //        float e = 1.0f;
-    //        float j = -(1.0f + e) * velAlongNormal;
-    //        j /= (1.0f / Mass + 1.0f / otherBall->Mass);
-
-    //        FVector impulse = normal * j;
-
-    //        Velocity = Velocity + (impulse / Mass);
-    //        otherBall->Velocity = otherBall->Velocity - (impulse / otherBall->Mass);
-
-    //        if (bEnableSplit)
-    //        {
-    //            this->HitCount++;
-    //            otherBall->HitCount++;
-    //        }
-    //        return true;
-    //    }
-    //    return false;
-    //}
-    return true;
+	// TODO : Ball-Brick 충돌 처리 구현
+	UBall* otherBall = dynamic_cast<UBall*>(other);
+	if (!otherBall) return false;
+	BrickLife--;
+	return true;
 }
 
 void UBrick::ApplyVelocity(const FVector& v)
 {
-}
-
-float UBrick::getMaxX() const
-{
-	return Location.x + Width / 2.0f;
-}
-float UBrick::getMinX() const
-{
-	return Location.x - Width / 2.0f;
-}
-float UBrick::getMaxY() const
-{
-	return Location.y + Height / 2.0f;
-}
-float UBrick::getMinY() const
-{
-	return Location.y - Height / 2.0f;
+	velocity = v;
 }

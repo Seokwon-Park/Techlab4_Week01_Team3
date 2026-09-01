@@ -5,7 +5,7 @@
 class UBar : public UPrimitive
 {
 public:
-	UBar() = default;
+	UBar();
 	virtual ~UBar() = default;
 
 	void UpdatePrimitive(float t) override;
@@ -14,8 +14,16 @@ public:
 	void ApplyVelocity(const FVector& v) override;
 
 	FVector Location;
-	FVector Scale = FVector(20.0f, 100.0f, 1.0f);
 	FVector Velocity;
+
+	float Width = 20.0f;
+	float Height = 100.0f;
+	FVector Scale = FVector(Width, Height, 1.0f);
+
+	float MaxX;
+	float MinX;
+	float MaxY;
+	float MinY;
 private:
 	
 };
