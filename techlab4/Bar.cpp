@@ -3,12 +3,13 @@
 
 void UBar::UpdatePrimitive(float t)
 {
-	Location = Location + Velocity;
+	Location = Location + Velocity * t;
+	Velocity = FVector(); 
 }
 
 void UBar::RenderPrimitive(URenderer& renderer)
 {
-    renderer.UpdateConstant(Location, 1.0f, FVector());
+    renderer.UpdateConstant(Location, 10.0f, FVector());
     renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
 }
 

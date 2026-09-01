@@ -2,6 +2,7 @@
 #include "Sphere.h"
 #include <d3dcompiler.h>
 
+
 FVertexSimple quad_vertices[] = {
     { 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
     { -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
@@ -35,6 +36,7 @@ void URenderer::PrepareShader()
     DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
     DeviceContext->IASetInputLayout(SimpleInputLayout);
     if (ConstantBuffer) DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+    if (ProjectionBuffer) DeviceContext->VSSetConstantBuffers(1, 1, &ProjectionBuffer);
 }
 
 void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices)
@@ -188,9 +190,22 @@ void URenderer::CreateConstantBuffer()
     Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
 }
 
+void URenderer::CreateProjectionBuffer()
+{
+    D3D11_BUFFER_DESC constantbufferdesc = {};
+    constantbufferdesc.ByteWidth = sizeof(FConstants);
+    constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
+    constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+    Device->CreateBuffer(&constantbufferdesc, nullptr, &ProjectionBuffer);
+
+
+}
+
 void URenderer::ReleaseConstantBuffer()
 {
     if (ConstantBuffer) { ConstantBuffer->Release(); ConstantBuffer = nullptr; }
+    if (ProjectionBuffer) { ProjectionBuffer->Release(); ProjectionBuffer = nullptr; }
 }
 
 void URenderer::UpdateConstant(FVector Offset, float Scale, FVector Rotation)
@@ -207,4 +222,18 @@ void URenderer::UpdateConstant(FVector Offset, float Scale, FVector Rotation)
         }
         DeviceContext->Unmap(ConstantBuffer, 0);
     }
+}
+
+void URenderer::UpdateProjection(float OrthographicsSize, float AspectRatio)
+{
+    float Half = OrthographicsSize / 2.0f;
+    DirectX::XMMATRIX orthoMatrix = DirectX::XMMatrixOrthographicOffCenterLH(-Half * AspectRatio , Half * AspectRatio, -Half, Half, 0.0f, 1.0f);
+
+    DirectX::XMMATRIX transposedMatrix = XMMatrixTranspose(orthoMatrix);
+	ProjectionMatrix = transposedMatrix;
+
+    D3D11_MAPPED_SUBRESOURCE mappedResource{};
+    HRESULT hr = DeviceContext->Map(ProjectionBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+    memcpy(mappedResource.pData, &ProjectionMatrix, sizeof(DirectX::XMMATRIX));
+    DeviceContext->Unmap(ProjectionBuffer, 0);
 }

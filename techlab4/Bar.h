@@ -12,7 +12,9 @@ public:
 	void RenderPrimitive(URenderer& renderer) override;
 	bool HandleCollision(UPrimitive* other) override;
 	void ApplyVelocity(const FVector& v) override;
-private:
+
 	FVector Location;
 	FVector Velocity;
+private:
+	
 };

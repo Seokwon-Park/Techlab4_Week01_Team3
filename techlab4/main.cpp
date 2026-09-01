@@ -25,6 +25,57 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     switch (message)
     {
+    case WM_LBUTTONDOWN:
+        FInput::SetMouseButtonDown(EMouseButton::Left, true);
+        break;
+    case WM_LBUTTONUP:
+        FInput::SetMouseButtonDown(EMouseButton::Left, false);
+        break;
+    case WM_RBUTTONDOWN:
+        FInput::SetMouseButtonDown(EMouseButton::Right, true);
+        break;
+    case WM_RBUTTONUP:
+        FInput::SetMouseButtonDown(EMouseButton::Right, false);
+        break;
+    case WM_MBUTTONDOWN:
+        FInput::SetMouseButtonDown(EMouseButton::Middle, true);
+        break;
+    case WM_MBUTTONUP:
+        FInput::SetMouseButtonDown(EMouseButton::Middle, false);
+        break;
+    case WM_XBUTTONDOWN:
+    {
+        int Button = GET_XBUTTON_WPARAM(wParam); // XBUTTON1 또는 XBUTTON2 매크로
+        if (Button == XBUTTON1)
+            FInput::SetMouseButtonDown(EMouseButton::Side1, true);
+        else if (Button == XBUTTON2)
+            FInput::SetMouseButtonDown(EMouseButton::Side2, true);
+        break;
+    }
+
+    case WM_XBUTTONUP:
+    {
+        int Button = GET_XBUTTON_WPARAM(wParam); // XBUTTON1 또는 XBUTTON2 매크로
+        if (Button == XBUTTON1)
+            FInput::SetMouseButtonDown(EMouseButton::Side1, false);
+        else if (Button == XBUTTON2)
+            FInput::SetMouseButtonDown(EMouseButton::Side2, false);
+        break;
+    }
+
+
+    case WM_KEYDOWN:
+        FInput::SetKeyDown(wParam, true);
+        if (wParam == VK_ESCAPE)
+        {
+            PostQuitMessage(0);
+        }
+        break;
+
+    case WM_KEYUP:
+        FInput::SetKeyDown(wParam, false);
+        break;
+
     case WM_DESTROY:
         PostQuitMessage(0);
         break;
@@ -49,6 +100,9 @@ int main()
 
     RegisterClass(&wc);
 
+    const int width = 1024;
+	const int height = 512;
+
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
         0,
@@ -57,8 +111,8 @@ int main()
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
-        1024,
-        1024,
+        width,
+        height,
         nullptr,
         nullptr,
         hInstance,
@@ -76,8 +130,11 @@ int main()
     renderer.Create(hWnd);
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
+    renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
+
+    renderer.UpdateProjection(height, (float)width / (float)height);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -98,8 +155,10 @@ int main()
     QueryPerformanceFrequency(&frequency);
 
     UBar bar;
+
+	bar.Location = FVector(200.0f, 0.0f, 0.0f);
     APlayer player1;
-    player1.Setup(&bar, EKeyCode::A, EKeyCode::D, 1, 0);
+    player1.Setup(&bar, EKeyCode::A, EKeyCode::D, 1.f, 0);
 
     while (bIsExit == false)
     {
@@ -141,11 +200,7 @@ int main()
             ball->UpdatePrimitive(0.0f);
         }
 
-		player1.Update(0.0f);
-        if (FInput::IsKeyDown(EKeyCode::A))
-        {
-			printf("A key is pressed\n");
-        }
+		player1.Update(targetFrameTime/ 1000.0f);
 		
         // 충돌 업데이트
         for (int i = 0; i < ballMng.Size; ++i)
