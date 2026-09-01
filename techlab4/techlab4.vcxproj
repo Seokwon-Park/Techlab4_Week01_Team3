@@ -131,6 +131,7 @@
     <ClInclude Include="AudioSystem.h" />
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="FFont.h" />
+    <ClInclude Include="FGame.h" />
     <ClInclude Include="FTextBuffer.h" />
     <ClInclude Include="FTextRenderer.h" />
     <ClInclude Include="Bar.h" />
@@ -167,6 +168,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FFont.cpp" />
+    <ClCompile Include="FGame.cpp" />
     <ClCompile Include="FTextBuffer.cpp" />
     <ClCompile Include="FTextRenderer.cpp" />
     <ClCompile Include="AudioClip.cpp" />
@@ -196,6 +198,9 @@
     <ClCompile Include="URenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="FontShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="ShaderW0.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
