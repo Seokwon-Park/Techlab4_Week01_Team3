@@ -126,6 +126,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="BallManager.h" />
+    <ClInclude Include="FFont.h" />
     <ClInclude Include="FVector.h" />
     <ClInclude Include="FVertexSimple.h" />
     <ClInclude Include="Imgui\imconfig.h" />
@@ -145,6 +146,7 @@
     <ClInclude Include="URenderer.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FFont.cpp" />
     <ClCompile Include="Imgui\imgui.cpp" />
     <ClCompile Include="Imgui\imgui_demo.cpp" />
     <ClCompile Include="Imgui\imgui_draw.cpp" />
