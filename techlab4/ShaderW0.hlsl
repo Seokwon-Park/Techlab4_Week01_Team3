@@ -18,6 +18,11 @@ cbuffer constants : register(b0)
     float Padding;
 }
 
+cbuffer projection : register(b1)
+{
+    float4x4 Projection;
+};
+
 // 회전 행렬 생성
 float3x3 GetRotationMatrix(float3 rot)
 {
@@ -59,6 +64,8 @@ PS_INPUT mainVS(VS_INPUT input)
     pos = mul(pos, rotMat);
 
     pos += Offset;
+    
+    pos = mul(float4(pos, 1.0f), Projection).xyz;
 
     output.position = float4(pos, 1.0f);
     output.color = input.color;

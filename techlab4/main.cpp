@@ -12,6 +12,8 @@
 #include "URenderer.h"
 #include "UBall.h"
 #include "BallManager.h"
+#include "Player.h"
+#include "Bar.h"
 #include "Input.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -86,6 +88,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #ifdef _DEBUG
 int main()
 {
+    
     HINSTANCE hInstance = GetModuleHandle(nullptr);
 
     // 1. Window Class 등록
@@ -97,6 +100,9 @@ int main()
 
     RegisterClass(&wc);
 
+    const int width = 1024;
+	const int height = 512;
+
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
         0,
@@ -105,8 +111,8 @@ int main()
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
-        1024,
-        1024,
+        width,
+        height,
         nullptr,
         nullptr,
         hInstance,
@@ -124,7 +130,11 @@ int main()
     renderer.Create(hWnd);
     renderer.CreateShader();
     renderer.CreateConstantBuffer();
+    renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
+    renderer.CreateQuadBuffer();
+
+    renderer.UpdateProjection(height, (float)width / (float)height);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -143,6 +153,12 @@ int main()
     const double targetFrameTime = 1000.0 / targetFPS;
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
+
+    UBar bar;
+
+	bar.Location = FVector(200.0f, 0.0f, 0.0f);
+    APlayer player1;
+    player1.Setup(&bar, EKeyCode::A, EKeyCode::D, 1.f, 0);
 
     while (bIsExit == false)
     {
@@ -184,6 +200,8 @@ int main()
             ball->UpdatePrimitive(0.0f);
         }
 
+		player1.Update(targetFrameTime/ 1000.0f);
+		
         // 충돌 업데이트
         for (int i = 0; i < ballMng.Size; ++i)
         {
@@ -237,6 +255,8 @@ int main()
         {
             ballMng.Data[i]->RenderPrimitive(renderer);
         }
+        
+        bar.RenderPrimitive(renderer);
 
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();
@@ -262,6 +282,7 @@ int main()
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
         renderer.SwapBuffer();
+
 
         do
         {
