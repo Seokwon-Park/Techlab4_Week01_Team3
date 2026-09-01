@@ -14,6 +14,7 @@ public:
 	void ApplyVelocity(const FVector& v) override;
 
 	FVector Location;
+	FVector Scale = FVector(20.0f, 100.0f, 1.0f);
 	FVector Velocity;
 private:
 	
