@@ -4,7 +4,7 @@
 
 UAudioSystem* UAudioSystem::Instance = nullptr;
 
-bool UAudioSystem::Initialize(int InMaxChannels, unsigned int InFlagBits)
+bool UAudioSystem::Init(int InMaxChannels, unsigned int InFlagBits)
 {
 	if (Instance) return false;
 	Instance = new UAudioSystem();
