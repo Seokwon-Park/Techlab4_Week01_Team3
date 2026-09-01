@@ -100,8 +100,8 @@ int main()
 
     RegisterClass(&wc);
 
-    const int width = 1024;
-	const int height = 512;
+    const int width = 1600;
+	const int height = 900;
 
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
@@ -155,10 +155,14 @@ int main()
     QueryPerformanceFrequency(&frequency);
 
     UBar bar;
-
-	bar.Location = FVector(200.0f, 0.0f, 0.0f);
+	bar.Location = FVector(-700.0f, 0.0f, 0.0f);
+    UBar bar2;
+	bar2.Location = FVector(700.0f, 0.0f, 0.0f);
     APlayer player1;
-    player1.Setup(&bar, EKeyCode::A, EKeyCode::D, 1.f, 0);
+    APlayer player2;
+    float Speed = 500.0f;
+    player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
+    player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
 
     while (bIsExit == false)
     {
@@ -201,6 +205,7 @@ int main()
         }
 
 		player1.Update(targetFrameTime/ 1000.0f);
+		player2.Update(targetFrameTime/ 1000.0f);
 		
         // 충돌 업데이트
         for (int i = 0; i < ballMng.Size; ++i)
@@ -257,6 +262,7 @@ int main()
         }
         
         bar.RenderPrimitive(renderer);
+        bar2.RenderPrimitive(renderer);
 
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();
@@ -282,7 +288,6 @@ int main()
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
         renderer.SwapBuffer();
-
 
         do
         {
