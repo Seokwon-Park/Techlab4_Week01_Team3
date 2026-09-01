@@ -103,7 +103,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)techlab4\ThirdParty\FMOD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)techlab4\ThirdParty\stb;$(SolutionDir)techlab4\ThirdParty\FMOD\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -156,6 +156,7 @@
     <ClInclude Include="PrimitiveManager.h" />
     <ClInclude Include="Random.h" />
     <ClInclude Include="Sphere.h" />
+    <ClInclude Include="Texture2D.h" />
     <ClInclude Include="UBall.h" />
     <ClInclude Include="UBrick.h" />
     <ClInclude Include="UPrimitive.h" />
@@ -183,6 +184,7 @@
     <ClCompile Include="ParticleSystem.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayState.cpp" />
+    <ClCompile Include="Texture2D.cpp" />
     <ClCompile Include="UBall.cpp" />
     <ClCompile Include="UBrick.cpp" />
     <ClCompile Include="URenderer.cpp" />

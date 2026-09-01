@@ -5,6 +5,7 @@
 #include <d3d11.h>
 #include "FVector.h"
 #include "FVertexSimple.h"
+#include "Texture2D.h"
 #include <DirectXMath.h>
 
 class URenderer
@@ -37,13 +38,15 @@ public:
     UINT NumVerticesSphere = 0;
     UINT NumVerticesQuad = 0;
 
+	ID3D11SamplerState* DefaultSamplerState = nullptr;
+
     DirectX::XMMATRIX WorldMatrix;
     DirectX::XMMATRIX ProjectionMatrix;
 
     void Create(HWND hWindow);
     void Prepare();
     void PrepareShader();
-    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
+    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D);
     void CreateSphereBuffer();
     void CreateQuadBuffer();
     void CreateDeviceAndSwapChain(HWND hWindow);
@@ -52,6 +55,8 @@ public:
     void ReleaseFrameBuffer();
     void CreateRasterizerState();
     void ReleaseRasterizerState();
+    void CreateSamplerState();
+    void ReleaseSamplerState();
     void Release();
     void SwapBuffer();
     void CreateShader();
@@ -63,4 +68,6 @@ public:
     void ReleaseConstantBuffer();
     void UpdateConstant(FVector Position, FVector Rotation, FVector Scale);
     void UpdateProjection(float InWidth, float InHeight);
+
+	FTexture2D* CreateTexture2D(const FTexture2DData& Data);
 };

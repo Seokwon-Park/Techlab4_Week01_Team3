@@ -2,246 +2,309 @@
 #include "Sphere.h"
 #include <d3dcompiler.h>
 
-
 FVertexSimple quad_vertices[] = {
-    { 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
-    { -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
-    { -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 0.0f},
+	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 1.0f},
+	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 0.0f },
 
-    { 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
-    { 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
-    { -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  1.0f, 0.0f},
+	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 1.0f },
+	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 0.0f, 1.0f },
 };
 
 void URenderer::Create(HWND hWindow)
 {
-    CreateDeviceAndSwapChain(hWindow);
-    CreateFrameBuffer();
-    CreateRasterizerState();
+	CreateDeviceAndSwapChain(hWindow);
+	CreateFrameBuffer();
+	CreateRasterizerState();
+	CreateSamplerState();
 }
 
 void URenderer::Prepare()
 {
-    DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
-    DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    DeviceContext->RSSetViewports(1, &ViewportInfo);
-    DeviceContext->RSSetState(RasterizerState);
-    DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, nullptr);
-    DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	DeviceContext->RSSetViewports(1, &ViewportInfo);
+	DeviceContext->RSSetState(RasterizerState);
+	DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, nullptr);
+	DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
 }
 
 void URenderer::PrepareShader()
 {
-    DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
-    DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
-    DeviceContext->IASetInputLayout(SimpleInputLayout);
-    if (ConstantBuffer) DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
-    if (ProjectionBuffer) DeviceContext->VSSetConstantBuffers(1, 1, &ProjectionBuffer);
+	DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
+	DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
+	DeviceContext->IASetInputLayout(SimpleInputLayout);
+	if (ConstantBuffer) DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+	if (ProjectionBuffer) DeviceContext->VSSetConstantBuffers(1, 1, &ProjectionBuffer);
 }
 
-void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices)
+void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D)
 {
-    UINT offset = 0;
-    DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
-    DeviceContext->Draw(numVertices, 0);
+	if (tex2D)
+	{
+		DeviceContext->PSSetShaderResources(0, 1, &tex2D->ShaderResourceView);
+		DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
+	}
+
+	UINT offset = 0;
+	DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
+	DeviceContext->Draw(numVertices, 0);
 }
 
 void URenderer::CreateSphereBuffer()
 {
-    NumVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
-    VertexBufferSphere = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
+	NumVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
+	VertexBufferSphere = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
 }
 
 void URenderer::CreateQuadBuffer()
 {
-    NumVerticesQuad = sizeof(quad_vertices) / sizeof(FVertexSimple);
-    VertexBufferQuad = CreateVertexBuffer(quad_vertices, sizeof(quad_vertices));
+	NumVerticesQuad = sizeof(quad_vertices) / sizeof(FVertexSimple);
+	VertexBufferQuad = CreateVertexBuffer(quad_vertices, sizeof(quad_vertices));
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow)
 {
-    D3D_FEATURE_LEVEL featurelevels[] = { D3D_FEATURE_LEVEL_11_0 };
-    DXGI_SWAP_CHAIN_DESC swapchaindesc = {};
-    swapchaindesc.BufferDesc.Width = 0;
-    swapchaindesc.BufferDesc.Height = 0;
-    swapchaindesc.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-    swapchaindesc.SampleDesc.Count = 1;
-    swapchaindesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-    swapchaindesc.BufferCount = 2;
-    swapchaindesc.OutputWindow = hWindow;
-    swapchaindesc.Windowed = TRUE;
-    swapchaindesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+	D3D_FEATURE_LEVEL featurelevels[] = { D3D_FEATURE_LEVEL_11_0 };
+	DXGI_SWAP_CHAIN_DESC swapchaindesc = {};
+	swapchaindesc.BufferDesc.Width = 0;
+	swapchaindesc.BufferDesc.Height = 0;
+	swapchaindesc.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+	swapchaindesc.SampleDesc.Count = 1;
+	swapchaindesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+	swapchaindesc.BufferCount = 2;
+	swapchaindesc.OutputWindow = hWindow;
+	swapchaindesc.Windowed = TRUE;
+	swapchaindesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 
-    D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
-        D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_DEBUG,
-        featurelevels, ARRAYSIZE(featurelevels), D3D11_SDK_VERSION,
-        &swapchaindesc, &SwapChain, &Device, nullptr, &DeviceContext);
+	D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+		D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_DEBUG,
+		featurelevels, ARRAYSIZE(featurelevels), D3D11_SDK_VERSION,
+		&swapchaindesc, &SwapChain, &Device, nullptr, &DeviceContext);
 
-    SwapChain->GetDesc(&swapchaindesc);
-    ViewportInfo = { 0.0f, 0.0f, (float)swapchaindesc.BufferDesc.Width, (float)swapchaindesc.BufferDesc.Height, 0.0f, 1.0f };
+	SwapChain->GetDesc(&swapchaindesc);
+	ViewportInfo = { 0.0f, 0.0f, (float)swapchaindesc.BufferDesc.Width, (float)swapchaindesc.BufferDesc.Height, 0.0f, 1.0f };
 }
 
 void URenderer::ReleaseDeviceAndSwapChain()
 {
-    if (DeviceContext) DeviceContext->Flush();
-    if (SwapChain) { SwapChain->Release(); SwapChain = nullptr; }
-    if (Device) { Device->Release(); Device = nullptr; }
-    if (DeviceContext) { DeviceContext->Release(); DeviceContext = nullptr; }
+	if (DeviceContext) DeviceContext->Flush();
+	if (SwapChain) { SwapChain->Release(); SwapChain = nullptr; }
+	if (Device) { Device->Release(); Device = nullptr; }
+	if (DeviceContext) { DeviceContext->Release(); DeviceContext = nullptr; }
 }
 
 void URenderer::CreateFrameBuffer()
 {
-    SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&FrameBuffer);
-    D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
-    framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-    framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
-    Device->CreateRenderTargetView(FrameBuffer, &framebufferRTVdesc, &FrameBufferRTV);
+	SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&FrameBuffer);
+	D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
+	framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+	framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+	Device->CreateRenderTargetView(FrameBuffer, &framebufferRTVdesc, &FrameBufferRTV);
 }
 
 void URenderer::ReleaseFrameBuffer()
 {
-    if (FrameBuffer) { FrameBuffer->Release(); FrameBuffer = nullptr; }
-    if (FrameBufferRTV) { FrameBufferRTV->Release(); FrameBufferRTV = nullptr; }
+	if (FrameBuffer) { FrameBuffer->Release(); FrameBuffer = nullptr; }
+	if (FrameBufferRTV) { FrameBufferRTV->Release(); FrameBufferRTV = nullptr; }
 }
 
 void URenderer::CreateRasterizerState()
 {
-    D3D11_RASTERIZER_DESC rasterizerdesc = {};
-    rasterizerdesc.FillMode = D3D11_FILL_SOLID;
-    rasterizerdesc.CullMode = D3D11_CULL_BACK;
-    Device->CreateRasterizerState(&rasterizerdesc, &RasterizerState);
+	D3D11_RASTERIZER_DESC rasterizerdesc = {};
+	rasterizerdesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerdesc.CullMode = D3D11_CULL_BACK;
+	Device->CreateRasterizerState(&rasterizerdesc, &RasterizerState);
 }
 
 void URenderer::ReleaseRasterizerState()
 {
-    if (RasterizerState) { RasterizerState->Release(); RasterizerState = nullptr; }
+	if (RasterizerState) { RasterizerState->Release(); RasterizerState = nullptr; }
+}
+
+void URenderer::CreateSamplerState()
+{
+	D3D11_SAMPLER_DESC samplerDesc = {};
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MinLOD = 0;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+	HRESULT result = Device->CreateSamplerState(&samplerDesc, &DefaultSamplerState);
+}
+
+void URenderer::ReleaseSamplerState()
+{
+	if (DefaultSamplerState) { DefaultSamplerState->Release(); DefaultSamplerState = nullptr; }
 }
 
 void URenderer::Release()
 {
-    if (RasterizerState) RasterizerState->Release();
-    if (VertexBufferSphere) VertexBufferSphere->Release();
-    if (VertexBufferQuad) VertexBufferQuad->Release();
-    DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
-    ReleaseFrameBuffer();
-    ReleaseDeviceAndSwapChain();
+	if (RasterizerState) RasterizerState->Release();
+	if (VertexBufferSphere) VertexBufferSphere->Release();
+	if (VertexBufferQuad) VertexBufferQuad->Release();
+	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+	ReleaseFrameBuffer();
+	ReleaseDeviceAndSwapChain();
 }
 
 void URenderer::SwapBuffer()
 {
-    SwapChain->Present(1, 0);
+	SwapChain->Present(1, 0);
 }
 
 void URenderer::CreateShader()
 {
-    ID3DBlob* vertexshaderCSO;
-    ID3DBlob* pixelshaderCSO;
+	ID3DBlob* vertexshaderCSO;
+	ID3DBlob* pixelshaderCSO;
 
-    D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
-    Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, &SimpleVertexShader);
+	D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
+	Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, &SimpleVertexShader);
 
-    D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
-    Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(), pixelshaderCSO->GetBufferSize(), nullptr, &SimplePixelShader);
+	D3DCompileFromFile(L"ShaderW0.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
+	Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(), pixelshaderCSO->GetBufferSize(), nullptr, &SimplePixelShader);
 
-    D3D11_INPUT_ELEMENT_DESC layout[] =
-    {
-        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-    };
+	D3D11_INPUT_ELEMENT_DESC layout[] =
+	{
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 28, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
 
-    Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
-    Stride = sizeof(FVertexSimple);
+	Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
+	Stride = sizeof(FVertexSimple);
 
-    vertexshaderCSO->Release();
-    pixelshaderCSO->Release();
+	vertexshaderCSO->Release();
+	pixelshaderCSO->Release();
 }
 
 void URenderer::ReleaseShader()
 {
-    if (SimpleInputLayout) { SimpleInputLayout->Release(); SimpleInputLayout = nullptr; }
-    if (SimplePixelShader) { SimplePixelShader->Release(); SimplePixelShader = nullptr; }
-    if (SimpleVertexShader) { SimpleVertexShader->Release(); SimpleVertexShader = nullptr; }
+	if (SimpleInputLayout) { SimpleInputLayout->Release(); SimpleInputLayout = nullptr; }
+	if (SimplePixelShader) { SimplePixelShader->Release(); SimplePixelShader = nullptr; }
+	if (SimpleVertexShader) { SimpleVertexShader->Release(); SimpleVertexShader = nullptr; }
 }
 
 ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth)
 {
-    D3D11_BUFFER_DESC vertexbufferdesc = {};
-    vertexbufferdesc.ByteWidth = byteWidth;
-    vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE;
-    vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
-    ID3D11Buffer* vertexBuffer;
-    Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
-    return vertexBuffer;
+	D3D11_BUFFER_DESC vertexbufferdesc = {};
+	vertexbufferdesc.ByteWidth = byteWidth;
+	vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE;
+	vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
+	ID3D11Buffer* vertexBuffer;
+	Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &vertexBuffer);
+	return vertexBuffer;
 }
 
 void URenderer::ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer)
 {
-    if (vertexBuffer) vertexBuffer->Release();
+	if (vertexBuffer) vertexBuffer->Release();
 }
 
 void URenderer::CreateConstantBuffer()
 {
-    D3D11_BUFFER_DESC constantbufferdesc = {};
-    constantbufferdesc.ByteWidth = sizeof(FConstants);
-    constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
-    constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-    constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
+	D3D11_BUFFER_DESC constantbufferdesc = {};
+	constantbufferdesc.ByteWidth = sizeof(DirectX::XMMATRIX);
+	constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
+	constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	Device->CreateBuffer(&constantbufferdesc, nullptr, &ConstantBuffer);
 }
 
 void URenderer::CreateProjectionBuffer()
 {
-    D3D11_BUFFER_DESC constantbufferdesc = {};
-    constantbufferdesc.ByteWidth = sizeof(FConstants);
-    constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
-    constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-    constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    Device->CreateBuffer(&constantbufferdesc, nullptr, &ProjectionBuffer);
+	D3D11_BUFFER_DESC constantbufferdesc = {};
+	constantbufferdesc.ByteWidth = sizeof(DirectX::XMMATRIX);
+	constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
+	constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	Device->CreateBuffer(&constantbufferdesc, nullptr, &ProjectionBuffer);
 
 
 }
 
 void URenderer::ReleaseConstantBuffer()
 {
-    if (ConstantBuffer) { ConstantBuffer->Release(); ConstantBuffer = nullptr; }
-    if (ProjectionBuffer) { ProjectionBuffer->Release(); ProjectionBuffer = nullptr; }
+	if (ConstantBuffer) { ConstantBuffer->Release(); ConstantBuffer = nullptr; }
+	if (ProjectionBuffer) { ProjectionBuffer->Release(); ProjectionBuffer = nullptr; }
 }
 
 void URenderer::UpdateConstant(FVector Position, FVector Rotation, FVector Scale)
 {
-    if (ConstantBuffer)
-    {
-        D3D11_MAPPED_SUBRESOURCE constantbufferMSR;
-        DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &constantbufferMSR);
-        DirectX::XMMATRIX translation = DirectX::XMMatrixTranslation(Position.x, Position.y, Position.z);
-        DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(Rotation.x), 
-            DirectX::XMConvertToRadians(Rotation.y), 
-            DirectX::XMConvertToRadians(Rotation.z));
-        DirectX::XMMATRIX scale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
+	if (ConstantBuffer)
+	{
+		DirectX::XMMATRIX translation = DirectX::XMMatrixTranslation(Position.x, Position.y, Position.z);
+		DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(Rotation.x),
+			DirectX::XMConvertToRadians(Rotation.y),
+			DirectX::XMConvertToRadians(Rotation.z));
+		DirectX::XMMATRIX scale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
 
-        DirectX::XMMATRIX worldMatrix = scale * rotation * translation;
-        WorldMatrix = DirectX::XMMatrixTranspose(worldMatrix);
+		DirectX::XMMATRIX worldMatrix = scale * rotation * translation;
+		WorldMatrix = DirectX::XMMatrixTranspose(worldMatrix);
 
 
-        D3D11_MAPPED_SUBRESOURCE mappedResource{};
-        HRESULT hr = DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
-        memcpy(mappedResource.pData, &WorldMatrix, sizeof(DirectX::XMMATRIX));
+		D3D11_MAPPED_SUBRESOURCE mappedResource{};
+		HRESULT hr = DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+		memcpy(mappedResource.pData, &WorldMatrix, sizeof(DirectX::XMMATRIX));
 
-        DeviceContext->Unmap(ConstantBuffer, 0);
-    }
+		DeviceContext->Unmap(ConstantBuffer, 0);
+	}
 }
 
 void URenderer::UpdateProjection(float OrthographicsSize, float AspectRatio)
 {
-    float Half = OrthographicsSize / 2.0f;
-    DirectX::XMMATRIX orthoMatrix = DirectX::XMMatrixOrthographicOffCenterLH(-Half * AspectRatio , Half * AspectRatio, -Half, Half, 0.0f, 1.0f);
+	float Half = OrthographicsSize / 2.0f;
+	DirectX::XMMATRIX orthoMatrix = DirectX::XMMatrixOrthographicOffCenterLH(-Half * AspectRatio, Half * AspectRatio, -Half, Half, 0.0f, 1.0f);
 
-    DirectX::XMMATRIX transposedMatrix = DirectX::XMMatrixTranspose(orthoMatrix);
+	DirectX::XMMATRIX transposedMatrix = DirectX::XMMatrixTranspose(orthoMatrix);
 	ProjectionMatrix = transposedMatrix;
 
-    D3D11_MAPPED_SUBRESOURCE mappedResource{};
-    HRESULT hr = DeviceContext->Map(ProjectionBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
-    memcpy(mappedResource.pData, &ProjectionMatrix, sizeof(DirectX::XMMATRIX));
-    DeviceContext->Unmap(ProjectionBuffer, 0);
+	D3D11_MAPPED_SUBRESOURCE mappedResource{};
+	HRESULT hr = DeviceContext->Map(ProjectionBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+	memcpy(mappedResource.pData, &ProjectionMatrix, sizeof(DirectX::XMMATRIX));
+	DeviceContext->Unmap(ProjectionBuffer, 0);
+}
+
+FTexture2D* URenderer::CreateTexture2D(const FTexture2DData& Data)
+{
+	FTexture2D* texture = new FTexture2D();
+
+	D3D11_TEXTURE2D_DESC textureDesc = {};
+	textureDesc.Width = Data.Width;
+	textureDesc.Height = Data.Height;
+	textureDesc.MipLevels = 1;
+	textureDesc.ArraySize = 1;
+	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	textureDesc.SampleDesc.Count = 1;
+	textureDesc.Usage = D3D11_USAGE_DEFAULT;
+	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+	textureDesc.CPUAccessFlags = 0;
+
+	if (Data.Pixels.empty())
+	{
+		delete texture;
+		return nullptr;
+	}
+
+	D3D11_SUBRESOURCE_DATA subResourceData = {};
+	subResourceData.pSysMem = Data.Pixels.data();
+	subResourceData.SysMemPitch = Data.Width * 4;
+
+	HRESULT result = Device->CreateTexture2D(&textureDesc, &subResourceData, &texture->Texture);
+	if (SUCCEEDED(result))
+	{
+		Device->CreateShaderResourceView(texture->Texture, nullptr, &texture->ShaderResourceView);
+	}
+	else
+	{
+		delete texture;
+		return nullptr;
+	}
+
+	return texture;
 }
