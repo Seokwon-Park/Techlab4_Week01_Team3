@@ -127,8 +127,12 @@
   <ItemGroup>
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="Bar.h" />
+    <ClInclude Include="CreditState.h" />
     <ClInclude Include="FVector.h" />
     <ClInclude Include="FVertexSimple.h" />
+    <ClInclude Include="GameManager.h" />
+    <ClInclude Include="GameOverState.h" />
+    <ClInclude Include="IGameState.h" />
     <ClInclude Include="Imgui\imconfig.h" />
     <ClInclude Include="Imgui\imgui.h" />
     <ClInclude Include="Imgui\imgui_impl_dx11.h" />
@@ -139,8 +143,10 @@
     <ClInclude Include="Imgui\imstb_truetype.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="KeyCode.h" />
+    <ClInclude Include="MainMenuState.h" />
     <ClInclude Include="MouseButton.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="PlayState.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="UBall.h" />
     <ClInclude Include="UPrimitive.h" />
@@ -148,6 +154,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Bar.cpp" />
+    <ClCompile Include="CreditState.cpp" />
+    <ClCompile Include="GameManager.cpp" />
+    <ClCompile Include="GameOverState.cpp" />
+    <ClCompile Include="IGameState.cpp" />
     <ClCompile Include="Imgui\imgui.cpp" />
     <ClCompile Include="Imgui\imgui_demo.cpp" />
     <ClCompile Include="Imgui\imgui_draw.cpp" />
@@ -157,7 +167,9 @@
     <ClCompile Include="Imgui\imgui_widgets.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MainMenuState.cpp" />
     <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PlayState.cpp" />
     <ClCompile Include="UBall.cpp" />
     <ClCompile Include="URenderer.cpp" />
   </ItemGroup>
