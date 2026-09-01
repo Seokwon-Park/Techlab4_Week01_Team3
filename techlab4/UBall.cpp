@@ -7,15 +7,15 @@ bool UBall::bEnableSplit = false;
 
 UBall::UBall()
 {
-    Radius = 0.07f + (static_cast<float>(rand()) / RAND_MAX) * 0.1f;
+    Radius = 40.0f;
     Mass = Radius;
-
+    Scale = FVector(Radius, Radius, Radius);
     float range = 0.8f;
     Location.x = ((static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f) * range;
     Location.y = ((static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f) * range;
     Location.z = 0.0f;
 
-    float speed = 0.015f;
+    float speed = 10.0f;
     Velocity.x = ((static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f) * speed;
     Velocity.y = ((static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f) * speed;
     Velocity.z = 0.0f;
@@ -90,49 +90,50 @@ void UBall::UpdatePrimitive(float t)
 
 void UBall::RenderPrimitive(URenderer& renderer)
 {
-    renderer.UpdateConstant(Location, Radius, Rotation);
+    renderer.UpdateConstant(Location, Rotation, Scale);
     renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere);
 }
 
 bool UBall::HandleCollision(UPrimitive* other)
 {
-    UBall* otherBall = dynamic_cast<UBall*>(other);
-    if (!otherBall) return false;
+    if (UBall* otherBall = dynamic_cast<UBall*>(other))
+    { 
+        FVector delta = Location - otherBall->Location;
+        float distSqr = LengthSqr(delta);
+        float sumRadius = Radius + otherBall->Radius;
 
-    FVector delta = Location - otherBall->Location;
-    float distSqr = LengthSqr(delta);
-    float sumRadius = Radius + otherBall->Radius;
-
-    if (distSqr <= sumRadius * sumRadius)
-    {
-        float dist = sqrtf(distSqr);
-        if (dist < 0.0001f) return false;
-
-        FVector normal = delta / dist;
-        float overlap = sumRadius - dist;
-        FVector correction = normal * (overlap * 0.5f);
-        Location = Location + correction;
-        otherBall->Location = otherBall->Location - correction;
-
-        FVector relVel = Velocity - otherBall->Velocity;
-        float velAlongNormal = Dot(relVel, normal);
-
-        float e = 1.0f;
-        float j = -(1.0f + e) * velAlongNormal;
-        j /= (1.0f / Mass + 1.0f / otherBall->Mass);
-
-        FVector impulse = normal * j;
-
-        Velocity = Velocity + (impulse / Mass);
-        otherBall->Velocity = otherBall->Velocity - (impulse / otherBall->Mass);
-
-        if (bEnableSplit)
+        if (distSqr <= sumRadius * sumRadius)
         {
-            this->HitCount++;
-            otherBall->HitCount++;
+            float dist = sqrtf(distSqr);
+            if (dist < 0.0001f) return false;
+
+            FVector normal = delta / dist;
+            float overlap = sumRadius - dist;
+            FVector correction = normal * (overlap * 0.5f);
+            Location = Location + correction;
+            otherBall->Location = otherBall->Location - correction;
+
+            FVector relVel = Velocity - otherBall->Velocity;
+            float velAlongNormal = Dot(relVel, normal);
+
+            float e = 1.0f;
+            float j = -(1.0f + e) * velAlongNormal;
+            j /= (1.0f / Mass + 1.0f / otherBall->Mass);
+
+            FVector impulse = normal * j;
+
+            Velocity = Velocity + (impulse / Mass);
+            otherBall->Velocity = otherBall->Velocity - (impulse / otherBall->Mass);
+
+            if (bEnableSplit)
+            {
+                this->HitCount++;
+                otherBall->HitCount++;
+            }
+            return true;
         }
-        return true;
     }
+ 
     return false;
 }
 

@@ -12,13 +12,14 @@ UBrick::UBrick()
 	Type = 1;
 	BrickLife = 1;
 
-	Width = 100.0f;
-	Height = 50.0f;
+	Width = 50.0f;
+	Height = 100.0f;
+	Scale = FVector(Width, Height, 1.0f);
 
-	MaxX = Location.x + Width / 2.0f;
-	MinX = Location.x - Width / 2.0f;
-	MaxY = Location.y + Height / 2.0f;
-	MinY = Location.y - Height / 2.0f;
+	MaxX = Location.x + Scale.x / 2.0f;
+	MinX = Location.x - Scale.x / 2.0f;
+	MaxY = Location.y + Scale.y / 2.0f;
+	MinY = Location.y - Scale.y / 2.0f;
 }
 
 UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
@@ -30,6 +31,15 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 	BrickLife = 1;
 
 	Rotation = FVector(0, 0, 0);
+	Scale = FVector(Width, Height, 1.0f);
+
+	MaxX = Location.x + Scale.x / 2.0f;
+	MinX = Location.x - Scale.x / 2.0f;
+	MaxY = Location.y + Scale.y / 2.0f;
+	MinY = Location.y - Scale.y / 2.0f;
+
+	Rotation = FVector(0, 0, 0);
+	velocity = FVector(0, 0, 0);
 
 }
 
@@ -44,7 +54,7 @@ void UBrick::UpdatePrimitive(float t)
 
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
-	renderer.UpdateConstant(Location, 10.0f, Rotation);
+	renderer.UpdateConstant(Location, Rotation, Scale);
 	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
 }
 

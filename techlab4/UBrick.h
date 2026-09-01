@@ -9,6 +9,7 @@ public:
     FVector Location;
     FVector Rotation;
 	FVector velocity;
+    FVector Scale;
     float Width;
     float Height;
 

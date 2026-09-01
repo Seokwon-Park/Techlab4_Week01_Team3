@@ -9,14 +9,15 @@ class UBall : public UPrimitive
 public:
     FVector Location;
     FVector Velocity;
+	FVector Scale;
     float Radius;
     float Mass;
     static int TotalNumBalls;
 
-    const float leftBorder = -1.0f;
-    const float rightBorder = 1.0f;
-    const float topBorder = 1.0f;
-    const float bottomBorder = -1.0f;
+    const float leftBorder = -800.0f;
+    const float rightBorder = 800.0f;
+    const float topBorder = 450.0f;
+    const float bottomBorder = -450.0f;
 
     FVector Rotation;
     FVector AngularVelocity;
