@@ -28,6 +28,8 @@ public:
 
 	//게임 오버로 만들기
 	void MakeGameOver();
+
+	//필요한 함수 구현해도 됩니다.
 	
 private:
 	//생성자를 private으로 하여 막음
