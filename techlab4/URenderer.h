@@ -5,6 +5,8 @@
 #include <d3d11.h>
 #include "FVector.h"
 #include "FVertexSimple.h"
+#include "Texture2D.h"
+#include <DirectXMath.h>
 
 class URenderer
 {
@@ -24,6 +26,7 @@ public:
     ID3D11RenderTargetView* FrameBufferRTV = nullptr;
     ID3D11RasterizerState* RasterizerState = nullptr;
     ID3D11Buffer* ConstantBuffer = nullptr;
+    ID3D11Buffer* ProjectionBuffer = nullptr;
     FLOAT ClearColor[4] = { 0.025f, 0.025f, 0.025f, 1.0f };
     D3D11_VIEWPORT ViewportInfo;
     ID3D11VertexShader* SimpleVertexShader = nullptr;
@@ -31,19 +34,29 @@ public:
     ID3D11InputLayout* SimpleInputLayout = nullptr;
     unsigned int Stride = 0;
     ID3D11Buffer* VertexBufferSphere = nullptr;
+    ID3D11Buffer* VertexBufferQuad = nullptr;
     UINT NumVerticesSphere = 0;
+    UINT NumVerticesQuad = 0;
+
+	ID3D11SamplerState* DefaultSamplerState = nullptr;
+
+    DirectX::XMMATRIX WorldMatrix;
+    DirectX::XMMATRIX ProjectionMatrix;
 
     void Create(HWND hWindow);
     void Prepare();
     void PrepareShader();
-    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
+    void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D);
     void CreateSphereBuffer();
+    void CreateQuadBuffer();
     void CreateDeviceAndSwapChain(HWND hWindow);
     void ReleaseDeviceAndSwapChain();
     void CreateFrameBuffer();
     void ReleaseFrameBuffer();
     void CreateRasterizerState();
     void ReleaseRasterizerState();
+    void CreateSamplerState();
+    void ReleaseSamplerState();
     void Release();
     void SwapBuffer();
     void CreateShader();
@@ -51,6 +64,10 @@ public:
     ID3D11Buffer* CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth);
     void ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer);
     void CreateConstantBuffer();
+    void CreateProjectionBuffer();
     void ReleaseConstantBuffer();
-    void UpdateConstant(FVector Offset, float Scale, FVector Rotation);
+    void UpdateConstant(FVector Position, FVector Rotation, FVector Scale);
+    void UpdateProjection(float InWidth, float InHeight);
+
+	FTexture2D* CreateTexture2D(const FTexture2DData& Data);
 };

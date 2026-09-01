@@ -3,20 +3,23 @@
 #include "UPrimitive.h"
 #include <cstdlib>
 #include <cmath>
+#include "Bar.h"
+#include "UBrick.h"
 
 class UBall : public UPrimitive
 {
 public:
     FVector Location;
     FVector Velocity;
+	FVector Scale;
     float Radius;
     float Mass;
     static int TotalNumBalls;
 
-    const float leftBorder = -1.0f;
-    const float rightBorder = 1.0f;
-    const float topBorder = 1.0f;
-    const float bottomBorder = -1.0f;
+    const float leftBorder = -800.0f;
+    const float rightBorder = 800.0f;
+    const float topBorder = 450.0f;
+    const float bottomBorder = -450.0f;
 
     FVector Rotation;
     FVector AngularVelocity;
@@ -27,11 +30,16 @@ public:
     int HitCount;
 
     UBall();
-    UBall(const FVector& inLocation, const FVector& inVelocity, float inRadius);
+    UBall(const FVector& inLocation, const FVector& inVelocity);
     virtual ~UBall();
 
     void UpdatePrimitive(float t) override;
     void RenderPrimitive(URenderer& renderer) override;
     bool HandleCollision(UPrimitive* other) override;
     void ApplyVelocity(const FVector& v) override;
+
+	bool HandleCollisionWithBall(UBall* otherBall);
+	bool HandleCollisionWithBar(UBar* bar);
+	bool HandleCollisionWithBrick(UBrick* brick);
+
 };

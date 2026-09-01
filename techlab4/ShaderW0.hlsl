@@ -2,71 +2,46 @@ struct VS_INPUT
 {
     float4 position : POSITION;
     float4 color : COLOR;
+    float2 uv : TEXCOORD0;
 };
 
 struct PS_INPUT
 {
     float4 position : SV_POSITION;
     float4 color : COLOR;
+    float2 uv : TEXCOORD0;
 };
 
 cbuffer constants : register(b0)
 {
-    float3 Offset;
-    float Scale;
-    float3 Rotation;
-    float Padding;
+    float4x4 World;
 }
 
-// 회전 행렬 생성
-float3x3 GetRotationMatrix(float3 rot)
+cbuffer projection : register(b1)
 {
-    float cx = cos(rot.x), sx = sin(rot.x);
-    float cy = cos(rot.y), sy = sin(rot.y);
-    float cz = cos(rot.z), sz = sin(rot.z);
-
-    float3x3 rotX =
-    {
-        1,0, 0,
-        0, cx, -sx,
-        0, sx, cx
-    };
-    
-    float3x3 rotY =
-    {
-        cy, 0, sy,
-        0, 1, 0,
-        -sy, 0, cy
-    };
-
-    float3x3 rotZ =
-    {
-        cz, -sz, 0,
-        sz, cz, 0,
-        0, 0,1
-    };
-
-    return mul(rotZ, mul(rotY, rotX));
-}
+    float4x4 Projection;
+};
 
 PS_INPUT mainVS(VS_INPUT input)
 {
     PS_INPUT output;
+        
+    float4 pos = mul(input.position, World);
+    pos = mul(pos, Projection);
 
-    float3 pos = input.position.xyz * Scale;
-
-    float3x3 rotMat = GetRotationMatrix(Rotation);
-    pos = mul(pos, rotMat);
-
-    pos += Offset;
-
-    output.position = float4(pos, 1.0f);
+    output.position = pos;
     output.color = input.color;
+    output.uv = input.uv;
 
     return output;
 }
 
+Texture2D tex : register(t0);
+SamplerState texSampler: register(s0);
+
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
-    return input.color;
+    float4 texColor = tex.Sample(texSampler, input.uv);
+
+    return texColor * input.color;
 }
