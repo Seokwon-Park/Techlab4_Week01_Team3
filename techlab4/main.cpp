@@ -15,6 +15,7 @@
 #include "Player.h"
 #include "Bar.h"
 #include "Input.h"
+#include "AudioSystem.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -88,7 +89,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #ifdef _DEBUG
 int main()
 {
-    
     HINSTANCE hInstance = GetModuleHandle(nullptr);
 
     // 1. Window Class 등록
@@ -163,6 +163,8 @@ int main()
     float Speed = 500.0f;
     player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
     player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
+
+    UAudioSystem::Initialize();
 
     while (bIsExit == false)
     {
@@ -289,6 +291,8 @@ int main()
 
         renderer.SwapBuffer();
 
+        FInput::UpdateInputStates();
+
         do
         {
             Sleep(0);
@@ -297,6 +301,8 @@ int main()
             if (elapsedTime >= targetFrameTime) break;
         } while (true);
     }
+
+    UAudioSystem::Shutdown();
 
     // 종료 정리
     ballMng.Release();
