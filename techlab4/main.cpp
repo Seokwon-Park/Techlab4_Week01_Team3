@@ -13,8 +13,11 @@
 #include "UBall.h"
 #include "BallManager.h"
 #include "Player.h"
+#include "Random.h"
 #include "Bar.h"
 #include "Input.h"
+#include "AudioSystem.h"
+#include "ParticleSystem.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -88,7 +91,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #ifdef _DEBUG
 int main()
 {
-    
     HINSTANCE hInstance = GetModuleHandle(nullptr);
 
     // 1. Window Class 등록
@@ -164,6 +166,12 @@ int main()
     player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
     player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
 
+    URandom::Init();
+    UAudioSystem::Init();
+    UParticleSystem::Init();
+
+    UParticleSystem::SpawnBurst(FVector(0.0f, 0.0f, 0.0f), 20);
+
     while (bIsExit == false)
     {
         QueryPerformanceCounter(&startTime);
@@ -206,6 +214,8 @@ int main()
 
 		player1.Update(targetFrameTime/ 1000.0f);
 		player2.Update(targetFrameTime/ 1000.0f);
+
+		UParticleSystem::Update(targetFrameTime / 1000.0f);
 		
         // 충돌 업데이트
         for (int i = 0; i < ballMng.Size; ++i)
@@ -264,6 +274,9 @@ int main()
         bar.RenderPrimitive(renderer);
         bar2.RenderPrimitive(renderer);
 
+        UParticleSystem::Render(renderer);
+
+
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -289,6 +302,8 @@ int main()
 
         renderer.SwapBuffer();
 
+        FInput::UpdateInputStates();
+
         do
         {
             Sleep(0);
@@ -297,6 +312,8 @@ int main()
             if (elapsedTime >= targetFrameTime) break;
         } while (true);
     }
+
+    UAudioSystem::Shutdown();
 
     // 종료 정리
     ballMng.Release();
