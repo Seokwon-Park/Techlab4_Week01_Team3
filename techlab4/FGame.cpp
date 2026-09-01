@@ -12,37 +12,55 @@ bool FGame::Initialize(
     }
 
 
-    // 1. 폰트 데이터(.fnt) 로드
+    //  폰트 데이터(.fnt) ( 상대적 주소로 ) 로드
     
 
     if (!Font.LoadFromFile(
-        "C:/Users/JUNGLE/techlab4_week01_team3/techlab4/Resource/Text/TestFont.fnt"))
+        "./Resource/Text/TestFont.fnt"))
     {
         return false;
     }
 
-    // 2. TextRenderer 초기화
+    // TextRenderer 초기화
    
 
     if (!TextRenderer.Initialize(
         device,
         deviceContext,
-        1024.0f,
-        1024.0f))
+        1600.f,
+        900.f))
     {
         return false;
     }
 
-    // 3. Font Texture 로드
+    // 글자 모양이 있는 파일 로드
     
 
     if (!TextRenderer.LoadFontTexture(
         device,
-        L"C:/Users/JUNGLE/techlab4_week01_team3/techlab4/Resource/Text/TestFont.tga"))
+        L"./Resource/Text/TestFont_0.tga"))
+    {
+        return false;
+    }
+    ///////////////////////////
+    if (!TextBuffer.Create(
+        device,
+        Font,
+        "Hello, World!",
+        -200.0f,
+        100.0f))
     {
         return false;
     }
 
-
+/////////////////////////////////
     return true;
+}
+void FGame::Render(
+    ID3D11DeviceContext* deviceContext)
+{
+    TextRenderer.Render(
+        deviceContext,
+        TextBuffer
+    );
 }

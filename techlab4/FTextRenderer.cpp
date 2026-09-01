@@ -122,12 +122,22 @@ bool FTextRenderer::Initialize(
     float halfHeight =
         screenHeight / 2.0f;
 
-    DirectX::XMMATRIX ortho =
+    /*DirectX::XMMATRIX ortho =
         DirectX::XMMatrixOrthographicOffCenterLH(
             -halfWidth,
             halfWidth,
             -halfHeight,
             halfHeight,
+            0.0f,
+            1.0f
+        );*/
+
+    DirectX::XMMATRIX ortho =
+        DirectX::XMMatrixOrthographicOffCenterLH(
+            0.0f,
+            screenWidth,
+            screenHeight,
+            0.0f,
             0.0f,
             1.0f
         );
@@ -366,7 +376,7 @@ bool FTextRenderer::CreateShaders(
    
     HRESULT hr =
         D3DCompileFromFile(
-            L"FontShader.hlsl",
+            L"TextVertexShader.hlsl",
             nullptr,
             D3D_COMPILE_STANDARD_FILE_INCLUDE,
             "mainVS",
@@ -395,7 +405,7 @@ bool FTextRenderer::CreateShaders(
     // 픽셀 셰이더 컴파일
   hr =
         D3DCompileFromFile(
-            L"FontShader.hlsl",
+            L"TextPixelShader.hlsl",
             nullptr,
             D3D_COMPILE_STANDARD_FILE_INCLUDE,
             "mainPS",
@@ -585,7 +595,7 @@ bool FTextRenderer::CreateBlendState(
         TRUE;
 
 
-    // 글자 이미지의 Alpha 사용
+    // 글자 이미지의 Alpha 사용  투명화 작업
     blendDesc.RenderTarget[0].SrcBlend =
         D3D11_BLEND_SRC_ALPHA;
 

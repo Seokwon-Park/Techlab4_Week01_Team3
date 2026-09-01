@@ -268,11 +268,24 @@ void FFont::BuildCharacterQuad(
 
     FUVRect uv = GetUV(charId);
 
-    float left =
+   /* float left =
         drawX + static_cast<float>(info->X);
 
     float top =
         drawY - static_cast<float>(info->Y);
+
+    float right =
+        left + static_cast<float>(info->Width);
+
+    float bottom =
+        top - static_cast<float>(info->Height);*/
+
+
+    float left =
+        drawX;
+
+    float top =
+        drawY;
 
     float right =
         left + static_cast<float>(info->Width);

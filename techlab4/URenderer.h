@@ -20,6 +20,7 @@ public:
         float Padding;
     };
 
+
     ID3D11Device* Device = nullptr;
     ID3D11DeviceContext* DeviceContext = nullptr;
     IDXGISwapChain* SwapChain = nullptr;

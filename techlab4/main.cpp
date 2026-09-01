@@ -20,6 +20,8 @@
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
 #include "GameManager.h"
+#include "FTextRenderer.h"
+#include "FGame.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -139,7 +141,34 @@ int main()
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
 
+
     renderer.UpdateProjection(height, (float)width / (float)height);
+
+	/*FTextRenderer textRenderer;
+	textRenderer.Initialize(renderer.GetDevice(), renderer.GetDeviceContext(), (float)width, (float)height);*/
+
+
+    ////////////////////////////////////////////////////////////////////
+    FGame FontManager;
+
+    if (!FontManager.Initialize(
+        renderer.GetDevice(),
+        renderer.GetDeviceContext()))
+    {
+        MessageBox(
+            hWnd,
+            L"폰트 초기화 실패: fnt, tga, hlsl 경로를 확인하세요.",
+            L"Error",
+            MB_OK
+        );
+
+        return -1;
+    }
+    renderer.Prepare();
+
+	FontManager.Initialize(renderer.GetDevice(), renderer.GetDeviceContext());
+	
+    ////////////////////////////////////////////////////////////////////////////////
 
     //renderer에서 아래 항목들을 가져와 TextRenderer에 넣어주기.
     ID3D11Device* TempDevice = renderer.GetDevice();
@@ -228,8 +257,22 @@ int main()
             if (msg.message == WM_QUIT) bIsExit = true;
         }
         if (bIsExit) break;
+        //////////////////////////////////////////////////////////////////////////////
+        renderer.Prepare();
 
         GameManager::GetInstance().Update(0);
+        FontManager.Render(renderer.GetDeviceContext());
+
+        ImGui_ImplDX11_NewFrame();
+        ImGui_ImplWin32_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::Render();
+        ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+        renderer.SwapBuffer();
+
+        //////////////////////////////////////////////////////////////////////////////////
 
         int currentCount = ballMng.Size;
 

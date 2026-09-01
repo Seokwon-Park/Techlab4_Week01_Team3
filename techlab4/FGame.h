@@ -20,6 +20,9 @@ public:
         ID3D11DeviceContext* deviceContext
     );
 
+    void Render(
+        ID3D11DeviceContext* deviceContext
+    );
 
 private:
 
