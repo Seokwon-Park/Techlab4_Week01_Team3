@@ -128,6 +128,7 @@
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="CreditState.h" />
+    <ClInclude Include="EGameState.h" />
     <ClInclude Include="FVector.h" />
     <ClInclude Include="FVertexSimple.h" />
     <ClInclude Include="GameManager.h" />
@@ -155,6 +156,7 @@
   <ItemGroup>
     <ClCompile Include="Bar.cpp" />
     <ClCompile Include="CreditState.cpp" />
+    <ClCompile Include="EGameState.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="GameOverState.cpp" />
     <ClCompile Include="IGameState.cpp" />
