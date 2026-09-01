@@ -104,7 +104,7 @@ void UBall::UpdatePrimitive(float t)
 void UBall::RenderPrimitive(URenderer& renderer)
 {
     renderer.UpdateConstant(Location, Rotation, Scale);
-    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere);
+    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, nullptr);
 }
 
 bool UBall::HandleCollision(UPrimitive* other)

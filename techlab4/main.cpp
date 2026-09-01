@@ -158,8 +158,14 @@ int main()
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
 
+    FTexture2DData data;
+    data.LoadFromFile("brick.jpg");
+
+    auto result = renderer.CreateTexture2D(data);
+
     UBar bar;
     bar.Location = FVector(-700.0f, 0.0f, 0.0f);
+    bar.Texture = result;
     UBar bar2;
     bar2.Location = FVector(700.0f, 0.0f, 0.0f);
 

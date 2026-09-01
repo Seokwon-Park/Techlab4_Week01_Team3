@@ -1,6 +1,7 @@
 #pragma once
 
 #include "UPrimitive.h"
+#include "Texture2D.h"
 
 class UBar : public UPrimitive
 {
@@ -19,6 +20,8 @@ public:
 	float Width = 20.0f;
 	float Height = 100.0f;
 	FVector Scale = FVector(Width, Height, 1.0f);
+
+	FTexture2D* Texture = nullptr;
 
 	float MaxX;
 	float MinX;

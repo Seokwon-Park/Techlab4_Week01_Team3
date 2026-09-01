@@ -56,7 +56,7 @@ void UBrick::UpdatePrimitive(float t)
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
 	renderer.UpdateConstant(Location, Rotation, Scale);
-	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
+	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
 }
 
 bool UBrick::HandleCollision(UPrimitive* other)

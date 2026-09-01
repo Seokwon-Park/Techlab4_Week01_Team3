@@ -22,7 +22,7 @@ void UBar::UpdatePrimitive(float t)
 void UBar::RenderPrimitive(URenderer& renderer)
 {
     renderer.UpdateConstant(Location, FVector(),Scale);
-    renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
+	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
 }
 
 bool UBar::HandleCollision(UPrimitive* other)
