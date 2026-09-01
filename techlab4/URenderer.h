@@ -31,13 +31,16 @@ public:
     ID3D11InputLayout* SimpleInputLayout = nullptr;
     unsigned int Stride = 0;
     ID3D11Buffer* VertexBufferSphere = nullptr;
+    ID3D11Buffer* VertexBufferQuad = nullptr;
     UINT NumVerticesSphere = 0;
+    UINT NumVerticesQuad = 0;
 
     void Create(HWND hWindow);
     void Prepare();
     void PrepareShader();
     void RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices);
     void CreateSphereBuffer();
+    void CreateQuadBuffer();
     void CreateDeviceAndSwapChain(HWND hWindow);
     void ReleaseDeviceAndSwapChain();
     void CreateFrameBuffer();

@@ -2,6 +2,16 @@
 #include "Sphere.h"
 #include <d3dcompiler.h>
 
+FVertexSimple quad_vertices[] = {
+    { 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+    { -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+    { -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+
+    { 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+    { 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+    { -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f },
+};
+
 void URenderer::Create(HWND hWindow)
 {
     CreateDeviceAndSwapChain(hWindow);
@@ -38,6 +48,12 @@ void URenderer::CreateSphereBuffer()
 {
     NumVerticesSphere = sizeof(sphere_vertices) / sizeof(FVertexSimple);
     VertexBufferSphere = CreateVertexBuffer(sphere_vertices, sizeof(sphere_vertices));
+}
+
+void URenderer::CreateQuadBuffer()
+{
+    NumVerticesQuad = sizeof(quad_vertices) / sizeof(FVertexSimple);
+    VertexBufferQuad = CreateVertexBuffer(quad_vertices, sizeof(quad_vertices));
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow)
@@ -103,6 +119,7 @@ void URenderer::Release()
 {
     if (RasterizerState) RasterizerState->Release();
     if (VertexBufferSphere) VertexBufferSphere->Release();
+    if (VertexBufferQuad) VertexBufferQuad->Release();
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
     ReleaseFrameBuffer();
     ReleaseDeviceAndSwapChain();
