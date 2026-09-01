@@ -1,0 +1,44 @@
+﻿#pragma once
+#include "EGameState.h"
+
+class IGameState;
+
+class GameManager
+{
+public:
+	//싱글톤 생성
+	static GameManager& GetInstance()
+	{
+		static GameManager instance;
+		return instance;
+	}
+
+	//복사 생성자 막기
+	GameManager(const GameManager&) = delete;
+	GameManager& operator=(const GameManager&) = delete;
+
+	//void Init();
+
+	//t : DeltaSecond를 입력합니다.
+	void Update(float t);
+	void Render();
+
+	//State 바꾸기
+	void ChangeState(EGameState NewState);
+
+	//게임 오버로 만들기
+	void MakeGameOver();
+
+	//필요한 함수 구현해도 됩니다.
+	
+private:
+	//생성자를 private으로 하여 막음
+	GameManager();
+	//소멸자도 밖에서 소멸 못하게
+	~GameManager();
+
+private:
+	//현재 스테이트
+	IGameState* CurrentState = nullptr;
+};
+
