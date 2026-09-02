@@ -26,8 +26,6 @@ void PlayState::Init(URenderer& renderer)
 	brickMap.LoadMap("map1.txt");
 	playerSpeed = 1000.0f;
 
-	
-
 	Players.resize(2);
 	Players[0] = new APlayer();
 	Players[1] = new APlayer();
@@ -169,8 +167,7 @@ void PlayState::Update(float t)
 
 void PlayState::Render(URenderer& renderer)
 {
-	renderer.Prepare();
-	renderer.PrepareShader();
+
 	for (APlayer* player : Players)
 	{
 		player->Render(renderer);

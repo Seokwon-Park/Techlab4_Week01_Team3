@@ -63,18 +63,21 @@ void GameManager::Update(float t)
 	{
 		ChangeState(EGameState::Credit);
 	}
-	
-	UParticleSystem::Update(t);
-	UAudioSystem::Update();
 
 	//현재 스테이트를 업데이트한다.
 	CurrentState->Update(t);
+
+	UParticleSystem::Update(t);
+	UAudioSystem::Update();
 
 }
 
 void GameManager::Render(URenderer& renderer)
 {
 	if (!CurrentState) return;
+
+	renderer.Prepare();
+	renderer.PrepareShader();
 
 	UParticleSystem::Render(renderer);
 
