@@ -18,6 +18,7 @@ public:
 	UBar bar1, bar2;
 	APlayer player1, player2;
 
+
 	PlayState();
 	virtual ~PlayState();
 
@@ -40,5 +41,6 @@ public:
 private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
+	float playerSpeed;
 };
 

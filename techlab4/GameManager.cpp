@@ -1,4 +1,5 @@
 ﻿#include "GameManager.h"
+#include "URenderer.h"
 #include "IGameState.h"
 #include "MainMenuState.h"
 #include "PlayState.h"
@@ -32,7 +33,7 @@ void GameManager::Update(float t)
 {
 	if (!CurrentState) return;
 
-	/*
+	
 	if (FInput::IsKeyDown(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);
@@ -49,18 +50,18 @@ void GameManager::Update(float t)
 	{
 		ChangeState(EGameState::Credit);
 	}
-	*/
+	
 
 	//현재 스테이트를 업데이트한다.
 	CurrentState->Update(t);
 
 }
 
-void GameManager::Render()
+void GameManager::Render(URenderer& renderer)
 {
 	if (!CurrentState) return;
 
-	//CurrentState->Render();
+	CurrentState->Render(renderer);
 }
 
 void GameManager::ChangeState(EGameState NewState)
@@ -102,6 +103,7 @@ void GameManager::ChangeState(EGameState NewState)
 
 		//새로운 State 초기화
 		CurrentState->Init();
+		std::cout << "state 전환 완료" << std::endl;
 	}
 
 	
