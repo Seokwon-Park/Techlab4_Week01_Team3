@@ -155,9 +155,13 @@ int main()
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, Config::Window::windowWidth, Config::Window::windowHeight);
 
 
+    UAudioSystem::Init();
+
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
 
+    URandom::Init();
+    UParticleSystem::Init();
    
 
 
@@ -178,9 +182,6 @@ int main()
     QueryPerformanceFrequency(&frequency);
     
 
-    URandom::Init();
-    UAudioSystem::Init();
-    UParticleSystem::Init();
 
     gm.Init(&bIsExit);
 

@@ -135,7 +135,7 @@ void MainMenuState::Init(URenderer& renderer)
 
 	bar = new UBar();
 	bar->Scale = FVector(600.0f, 150.0f, 1.0f);
-	bar->SetTexture(GameManager::GetTexture("BarSero"));
+	//bar->SetTexture(GameManager::GetTexture("BarSero"));
 
 	menuLocation.resize(2);
 	menuLocation[0] = FVector(0.0f, 20.0f, 0.0f);
@@ -153,6 +153,10 @@ void MainMenuState::Update(float t)
         IsWhiteRectVisible =
             !IsWhiteRectVisible;
     }
+
+	bar->Location = menuLocation[currentIx];
+	delayCur += t;
+
 	if (!Widget) return;
 	//위젯 위아래 조작
 	if (FInput::IsKeyPressed(EKeyCode::W))
@@ -171,8 +175,6 @@ void MainMenuState::Update(float t)
 		Widget->ClickMainMenuSpaceBar();
 	}
 
-	bar->Location = menuLocation[currentIx];
-	delayCur += t;
 
 	if (FInput::IsKeyPressed(EKeyCode::Space) || FInput::IsKeyPressed(EKeyCode::Enter))
 	{
