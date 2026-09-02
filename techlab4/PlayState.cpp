@@ -62,7 +62,12 @@ void PlayState::Init(URenderer& renderer)
 
 	bool blsExit = false;
 	bool bEnableGravity = false;
-	brickMap.LoadMap("map1.txt");
+
+
+	int randomMapidx = URandom::GetInt(1, 5);
+	std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
+	brickMap.LoadMap(mapName);
+
 
 	Players.resize(2);
 	Players[0] = new APlayer();
@@ -106,7 +111,7 @@ void PlayState::Init(URenderer& renderer)
 		for (int j = 0; j < Life[i].size(); j++)
 		{
 			Life[i][j] = new ULife();
-			Life[i][j]->Location = FVector(780.0f, 0.0f, 0.0f) * -Players[i]->GetPlayerID() +
+			Life[i][j]->Location = FVector(730.0f, 0.0f, 0.0f) * -Players[i]->GetPlayerID() +
 				FVector(Config::Ball::ballRadius * 2 * j * Players[i]->GetPlayerID(), 420.0f, 0.0f);
 			Life[i][j]->Scale = FVector(Config::Ball::ballRadius, Config::Ball::ballRadius, Config::Ball::ballRadius);
 			Manager.Add(Life[i][j]);

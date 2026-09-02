@@ -112,7 +112,14 @@
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmodL.dll" "$(TargetDir)"
+
 xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
+
+xcopy "$(ProjectDir)Image" "$(OutDir)Image" /E /I /Y
+
+xcopy "$(ProjectDir)Audio" "$(OutDir)Audio" /E /I /Y
+
+xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -124,13 +131,20 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)techlab4\ThirdParty\FMOD\include;$(SolutionDir)techlab4\ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)techlab4\ThirdParty\FMOD\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmod.dll" "$(TargetDir)"</Command>
+      <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmod.dll" "$(TargetDir)"
+xcopy "$(ProjectDir)Image" "$(OutDir)Image" /E /I /Y
+
+xcopy "$(ProjectDir)Audio" "$(OutDir)Audio" /E /I /Y
+
+xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>

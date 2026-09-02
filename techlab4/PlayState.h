@@ -11,6 +11,8 @@
 #include "Life.h"
 #include "BrickMap.h"
 #include "GameManager.h"
+#include "Random.h"
+#include <string>
 
 class URenderer;
 class WidgetBase;

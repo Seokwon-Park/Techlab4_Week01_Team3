@@ -23,7 +23,7 @@ public:
 	GameManager(const GameManager&) = delete;
 	GameManager& operator=(const GameManager&) = delete;
 
-	void Init();
+	void Init(bool* bExit);
 
 	//t : DeltaSecond를 입력합니다.
 	void Update(float t);
@@ -62,6 +62,8 @@ public:
 		return nullptr;
 	};
 	int GetWinnerID() const { return WinnerID; }
+
+	void Shutdown() { *bIsExit = true; }
 	
 private:
 	//생성자를 private으로 하여 막음
@@ -79,5 +81,7 @@ private:
 
 	std::unordered_map<std::string, FTexture2D*> Textures;
 	std::unordered_map<std::string, FAudioClip*> Sounds;
+
+	bool* bIsExit;
 };
 

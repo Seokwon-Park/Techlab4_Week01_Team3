@@ -2,6 +2,7 @@
 #include "IGameState.h"
 #include "RectRender.h"
 #include "RectBuffer.h"
+#include "Bar.h"
 
 class WidgetBase;
 class URenderer;
@@ -44,5 +45,14 @@ private:
 	float WhiteBlinkTimer = 0.0f;
 	float WhiteBlinkInterval = 1.0f;
 	bool IsWhiteRectVisible = true;
+
+	UBar* bar;
+	int currentIx = 0;
+
+	float delayCur = 0.0f;
+
+	float delay = 0.2f;
+
+	std::vector<FVector> menuLocation;
 };
 

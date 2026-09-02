@@ -26,7 +26,7 @@ public:
 	float Height = Config::Bar::barHeight;
 	FVector Scale = FVector(Width, Height, 1.0f);
 
-
+	FTexture2D* BarHit;
 
 	float MaxX;
 	float MinX;

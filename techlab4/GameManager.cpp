@@ -52,8 +52,10 @@ GameManager::~GameManager()
 	}
 }
 
-void GameManager::Init()
+void GameManager::Init(bool* bExit)
 {
+	bIsExit = bExit;
+
 	const char* BrickColors[] =
 	{
 		"Brown",
@@ -79,6 +81,8 @@ void GameManager::Init()
 
 	LoadTexture("BG", "Image/BG.jpg");
 	LoadTexture("Title", "Image/Title.jpeg");
+	LoadTexture("Bar", "Image/Bar.png");
+	LoadTexture("BarSero", "Image/BarSero.png");
 
 	
 	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
@@ -150,7 +154,7 @@ void GameManager::ChangeState(EGameState NewState)
 	//기존 스테이트에 Exit 호출로 불필요한 객체들은 제거한다.
 	//새로운 스테이트를 할당하고 Init으로 초기화한다.
 	
-	if (CurrentState && CurrentState->GetStateType() != NewState)
+	//if (CurrentState && CurrentState->GetStateType() != NewState)
 	{
 		printf("Current State is %s, New State is %s\n", ToString(CurrentState->GetStateType()), ToString(NewState));
 		//존재한다면 Exit 호출
