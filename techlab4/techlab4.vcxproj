@@ -138,6 +138,7 @@
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BrickMap.h" />
+    <ClInclude Include="Config.h" />
     <ClInclude Include="CreditState.h" />
     <ClInclude Include="EGameState.h" />
     <ClInclude Include="FVector.h" />
