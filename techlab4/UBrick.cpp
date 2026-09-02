@@ -51,7 +51,7 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 
 UBrick::~UBrick()
 {
-	UParticleSystem::SpawnBurst(Location, 15);
+	UParticleSystem::SpawnBurst(Location, 15, Texture);
 }
 
 void UBrick::UpdatePrimitive(float t)
@@ -61,7 +61,7 @@ void UBrick::UpdatePrimitive(float t)
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
 	renderer.UpdateConstant(Location, Rotation, Scale);
-	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
+	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
 }
 
 bool UBrick::HandleCollision(UPrimitive* other)

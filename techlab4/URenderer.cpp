@@ -2,14 +2,24 @@
 #include "Sphere.h"
 #include <d3dcompiler.h>
 
-FVertexSimple quad_vertices[] = {
-	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 0.0f},
-	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 1.0f},
-	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 0.0f },
+//FVertexSimple quad_vertices[] = {
+//	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 0.0f},
+//	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 1.0f},
+//	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 0.0f },
+//
+//	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  1.0f, 0.0f},
+//	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 1.0f },
+//	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 0.0f, 1.0f },
+//};
 
-	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  1.0f, 0.0f},
-	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 1.0f },
-	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 0.0f, 1.0f },
+FVertexSimple quad_vertices[] = {
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 0.0f},
+	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 1.0f},
+	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 1.0f },
+
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  0.0f, 0.0f},
+	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 0.0f },
+	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 1.0f, 1.0f },
 };
 
 void URenderer::Create(HWND hWindow)
@@ -18,6 +28,7 @@ void URenderer::Create(HWND hWindow)
 	CreateFrameBuffer();
 	CreateRasterizerState();
 	CreateSamplerState();
+	CreateDefaultTexture();
 }
 
 void URenderer::Prepare()
@@ -41,11 +52,9 @@ void URenderer::PrepareShader()
 
 void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D)
 {
-	if (tex2D)
-	{
-		DeviceContext->PSSetShaderResources(0, 1, &tex2D->ShaderResourceView);
-		DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
-	}
+	FTexture2D* texture = tex2D != nullptr ? tex2D : DefaultTexture;
+	DeviceContext->PSSetShaderResources(0, 1, &texture->ShaderResourceView);
+	DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
 
 	UINT offset = 0;
 	DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
@@ -269,6 +278,24 @@ void URenderer::UpdateProjection(float OrthographicsSize, float AspectRatio)
 	HRESULT hr = DeviceContext->Map(ProjectionBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
 	memcpy(mappedResource.pData, &ProjectionMatrix, sizeof(DirectX::XMMATRIX));
 	DeviceContext->Unmap(ProjectionBuffer, 0);
+}
+
+void URenderer::CreateDefaultTexture()
+{
+	FTexture2DData data;
+	data.Width = 1;
+	data.Height = 1;
+	data.Pixels.resize(4);
+	for (int i = 0;i < 3; i++)
+	{
+		data.Pixels[i] = 255;
+	}
+	DefaultTexture = CreateTexture2D(data);
+}
+
+void URenderer::ReleaseDefaultTexture()
+{
+	delete DefaultTexture;
 }
 
 FTexture2D* URenderer::CreateTexture2D(const FTexture2DData& Data)

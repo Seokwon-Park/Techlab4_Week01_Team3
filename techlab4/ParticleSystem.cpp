@@ -32,11 +32,11 @@ void UParticleSystem::Render(URenderer& renderer)
 	for (auto& p : Instance->Particles)
 	{
 		renderer.UpdateConstant(p.Position, FVector(), FVector(p.Size, p.Size, p.Size));
-		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, p.texture);
 	}
 }
 
-void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount)
+void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount, FTexture2D* ParticleTexture)
 {
 	for (int i = 0; i < ParticleCount; ++i)
 	{

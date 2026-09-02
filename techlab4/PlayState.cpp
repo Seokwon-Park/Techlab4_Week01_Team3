@@ -8,16 +8,39 @@ PlayState::PlayState()
 
 PlayState::~PlayState()
 {
+	for (auto& [Name, Texture] : Textures)
+	{
+		delete Texture;
+	}
 }
 
 void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
 
-	FTexture2DData data;
-	data.LoadFromFile("brick.jpg");
+	const char* BrickColors[] =
+	{
+		"blue",
+		"brown",
+		"cyan",
+		"gray",
+		"green",
+		"lime",
+		"orange",
+		"purple",
+		"red",
+		"yellow"
+	};
 
-	result = renderer.CreateTexture2D(data);
+	for (const char* Color : BrickColors)
+	{
+		std::string Normal = "brick_" + std::string(Color) + "_normal";
+		std::string Cracked = "brick_" + std::string(Color) + "_cracked";
+
+		LoadTexture(renderer, Normal.c_str(), ("Image/" + Normal + ".png").c_str());
+		LoadTexture(renderer, Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
+	}
+
 
 	Manager.Init(1000);
 
@@ -52,8 +75,6 @@ void PlayState::Init(URenderer& renderer)
 	Balls[0] = new UBall({ -600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
 	Balls[1] = new UBall({ 600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
 
-	Balls[0]->SetTexture(result);
-
 	for (UBall* Ball : Balls)
 	{
 		Manager.Add(Ball);
@@ -67,7 +88,7 @@ void PlayState::Init(URenderer& renderer)
 		for (int j = 0; j < Life[i].size(); j++)
 		{
 			Life[i][j] = new ULife();
-			Life[i][j]->Location = Players[i]->GetActorLocation() - FVector(30.0f, 0.0f, 0.0f) * Players[i]->GetPlayerID() + FVector(0.0f, 40.0f*j, 0.0f);
+			Life[i][j]->Location = Players[i]->GetActorLocation() - FVector(30.0f, 0.0f, 0.0f) * Players[i]->GetPlayerID() + FVector(0.0f, 40.0f * j, 0.0f);
 			Life[i][j]->Scale = FVector(10.0f, 10.0f, 1.0f);
 			Manager.Add(Life[i][j]);
 		}
@@ -91,9 +112,19 @@ void PlayState::Init(URenderer& renderer)
 		{
 			UBrick* brick = brickMap.GetBrick(brickMapRow, brickMapCol);
 			if (brick)
+			{
+				brick->SetTexture(Textures["brick_red_normal"]);
 				Manager.Add(brick);
+			}
 		}
 	}
+}
+
+void PlayState::LoadTexture(URenderer& renderer, const char* Name, const char* FileName)
+{
+	FTexture2DData data;
+	data.LoadFromFile(FileName);
+	Textures[Name] = renderer.CreateTexture2D(data);
 }
 
 void PlayState::Update(float t)
@@ -161,7 +192,7 @@ void PlayState::Update(float t)
 		}
 	}
 
-	
+
 
 }
 
@@ -181,7 +212,11 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
-	delete result;
+	for (auto& [Name, Texture] : Textures)
+	{
+		delete Texture;
+	}
+	Textures.clear();
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{

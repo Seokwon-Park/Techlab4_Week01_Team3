@@ -229,6 +229,7 @@ int main()
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
+    renderer.ReleaseDefaultTexture();
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();

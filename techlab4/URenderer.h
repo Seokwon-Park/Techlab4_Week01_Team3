@@ -43,6 +43,8 @@ public:
     DirectX::XMMATRIX WorldMatrix;
     DirectX::XMMATRIX ProjectionMatrix;
 
+    FTexture2D* DefaultTexture;
+
     void Create(HWND hWindow);
     void Prepare();
     void PrepareShader();
@@ -68,6 +70,9 @@ public:
     void ReleaseConstantBuffer();
     void UpdateConstant(FVector Position, FVector Rotation, FVector Scale);
     void UpdateProjection(float InWidth, float InHeight);
+    void CreateDefaultTexture();
+    void ReleaseDefaultTexture();
+
 
 	FTexture2D* CreateTexture2D(const FTexture2DData& Data);
 };

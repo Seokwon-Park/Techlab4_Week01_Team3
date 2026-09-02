@@ -66,8 +66,6 @@ BrickMap::~BrickMap()
 	{
 		for (int j = 0; j < width; j++)
 		{
-			if (GetBrick(i, j))
-				EraseBrick(i, j);
 		}
 	}
 }
