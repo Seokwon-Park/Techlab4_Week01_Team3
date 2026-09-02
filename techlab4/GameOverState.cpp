@@ -6,6 +6,7 @@
 
 GameOverState::GameOverState()
 {
+	Widget = nullptr;
 }
 
 GameOverState::~GameOverState()
@@ -39,6 +40,10 @@ void GameOverState::Render(URenderer& renderer)
 
 void GameOverState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
 }
 
 void GameOverState::Pause(bool pPause)

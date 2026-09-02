@@ -6,10 +6,16 @@
 
 CreditState::CreditState()
 {
+	Widget = nullptr;
 }
 
 CreditState::~CreditState()
 {
+	if (Widget)
+	{
+		delete Widget;
+		Widget = nullptr;
+	}
 }
 
 void CreditState::Init()
@@ -39,6 +45,10 @@ void CreditState::Render(URenderer& renderer)
 
 void CreditState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
 }
 
 void CreditState::Pause(bool pPause)

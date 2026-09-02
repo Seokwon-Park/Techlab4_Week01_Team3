@@ -24,7 +24,7 @@ GameManager::GameManager()
 {
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
-	CurrentState->Init();
+	CurrentState->Init();  
 
 	//렌더러 생성 여기서??
 }

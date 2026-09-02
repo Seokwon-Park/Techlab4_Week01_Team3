@@ -36,3 +36,14 @@ FTextBuffer* TextBlock::GetTextBuffer()
 {
 	return TextBuffer;
 }
+
+DirectX::XMFLOAT2 TextBlock::GetOffset() const
+{
+	return DirectX::XMFLOAT2(offsetx, offsety);
+}
+
+void TextBlock::SetOffset(float pOffsetX, float pOffsetY)
+{
+	offsetx = pOffsetX;
+	offsety = pOffsetY;
+}
