@@ -24,10 +24,10 @@ void PlayState::Init(URenderer& renderer)
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> PlayStateData = {
-		{L"HP", -790, 400},
-		{L"Player1", -790, 370},
-		{L"HP", 750, 400},
-		{L"Player2", 690, 370},
+		{L"HP", -790, 436},
+		{L"Player1", -790, 406},
+		{L"HP", 750, 436},
+		{L"Player2", 690, 406},
 	};
 
 	Widget->Init(PlayStateData);

@@ -14,8 +14,7 @@
 #include "URenderer.h"
 #include "GameManager.h"
 
-
-	MainMenuState::MainMenuState()
+MainMenuState::MainMenuState()
 {
 	Widget = nullptr;
 	SelectCursor = nullptr;
@@ -37,14 +36,14 @@ void MainMenuState::Init(URenderer& renderer)
 
 	std::vector<TextBlockData> MainMenuData = {
 		//{L"크레딧", 0, 0},
-		{L"종료", -50, -200},
+		{L"종료", -50, -250},
 		{L"게임시작", -50, -150}
 	};
 
 	Widget->Init(MainMenuData);
 
 	//커서는 따로 관리
-	TextBlockData CursorData = { L">", -100, 100 };
+	TextBlockData CursorData = { L">", -100, -150 };
 	SelectCursor = new TextBlock();
 	Widget->AddTextBlock(SelectCursor, CursorData);
 
@@ -69,7 +68,6 @@ void MainMenuState::Init(URenderer& renderer)
 	}
 	
 	UAudioSystem::PlayBGM("Title");
-   
 
     //  흰색 사각형
     WhiteRect1.Create(
@@ -145,10 +143,6 @@ void MainMenuState::Init(URenderer& renderer)
 
 void MainMenuState::Update(float t)
 {
-    
-	
-	bar->Location = menuLocation[currentIx];
-	delayCur += t;
 
 	if (!Widget) return;
 	//위젯 위아래 조작
@@ -166,39 +160,6 @@ void MainMenuState::Update(float t)
 	if (FInput::IsKeyPressed(EKeyCode::Space))
 	{
 		Widget->ClickMainMenuSpaceBar();
-	}
-
-
-	if (FInput::IsKeyPressed(EKeyCode::Space) || FInput::IsKeyPressed(EKeyCode::Enter))
-	{
-		switch (currentIx)
-		{
-		case 0:
-		{
-			GameManager::GetInstance().ChangeState(EGameState::Playing);
-			break;
-		}
-		case 1:
-		{
-			GameManager::GetInstance().Shutdown();
-			break;
-		}
-		default:
-			break;
-		}
-	}
-	if (delayCur < delay)return;
-	if (FInput::IsKeyDown(EKeyCode::Down))
-	{
-		currentIx = currentIx + 1;
-		currentIx %= 2;
-		delayCur = 0;
-	}
-	else if (FInput::IsKeyDown(EKeyCode::Up))
-	{
-		currentIx = currentIx + 3;
-		currentIx %= 2;
-		delayCur = 0;
 	}
 }
 
@@ -249,16 +210,13 @@ void MainMenuState::Render(
 		context,
 		BlackRect2
 	);
-	
-	
-	
-	
+
+	renderer.PrepareBGShader();
+
+	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
+
 	//위젯에 렌더 전달
 	Widget->Render(FontManager::GetInstance().GetTextRenderer());
-
-	renderer.PrepareShader();
-
-	//bar->RenderPrimitive(renderer);
 }
 
 void MainMenuState::Exit()

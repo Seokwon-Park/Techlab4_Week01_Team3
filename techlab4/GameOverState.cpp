@@ -36,7 +36,7 @@ void GameOverState::Update(float t)
 {
 	SumTime += t;
 
-	if (SumTime > 5.f)
+	if (SumTime > 3.f)
 	{
 		GameManager::GetInstance().ChangeState(EGameState::Credit);
 	}
