@@ -35,7 +35,14 @@ private:
 	TextBlock* SelectCursor;
 	RectRender RectRenderer;
 
-	RectBuffer BlackRect;
-	RectBuffer WhiteRect;
+	RectBuffer BlackRect1 ;
+	RectBuffer BlackRect2;
+	RectBuffer WhiteRect1 ;
+	RectBuffer WhiteRect2;
+
+	// 흰색 상자 깜빡임
+	float WhiteBlinkTimer = 0.0f;
+	float WhiteBlinkInterval = 1.0f;
+	bool IsWhiteRectVisible = true;
 };
 

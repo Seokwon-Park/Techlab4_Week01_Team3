@@ -172,6 +172,8 @@ int main()
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
 
+   
+
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();

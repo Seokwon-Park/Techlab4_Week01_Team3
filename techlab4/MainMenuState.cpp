@@ -67,8 +67,8 @@ void MainMenuState::Init()
 
    
 
-    // 오른쪽의 흰색 사각형
-    WhiteRect.Create(
+    //  흰색 사각형
+    WhiteRect1.Create(
         device,
         12.0f,   // X
         85.0f,// Y
@@ -82,11 +82,42 @@ void MainMenuState::Init()
             1.0f
         )
     );
-    // 왼쪽의 검은색 사각형
-    BlackRect.Create(
+    // 검은색 사각형
+    BlackRect1.Create(
         device,
         12.0f,  // X
         85.0f,     // Y
+        0.3f,  //z
+        135.0f,   // 가로
+        43.0f,   // 세로
+        DirectX::XMFLOAT4(
+            0.0f,
+            0.0f,
+            0.0f,
+            1.0f
+        )
+    );
+
+    WhiteRect2.Create(
+        device,
+        12.0f,   // X
+        -15.0f,// Y
+        0.7f,//z
+        140.0f,   // 가로
+        50.0f,   // 세로
+        DirectX::XMFLOAT4(
+            1.0f,
+            1.0f,
+            1.0f,
+            1.0f
+        )
+    );
+
+    // 왼쪽의 검은색 사각형
+    BlackRect2.Create(
+        device,
+        12.0f,  // X
+        -15.0f,     // Y
         0.3f,  //z
         135.0f,   // 가로
         43.0f,   // 세로
@@ -101,6 +132,15 @@ void MainMenuState::Init()
 
 void MainMenuState::Update(float t)
 {
+    WhiteBlinkTimer += t;
+
+    if (WhiteBlinkTimer >= WhiteBlinkInterval)
+    {
+        WhiteBlinkTimer = 0.0f;
+
+        IsWhiteRectVisible =
+            !IsWhiteRectVisible;
+    }
 	if (!Widget) return;
 	//위젯 위아래 조작
 	if (FInput::IsKeyPressed(EKeyCode::W))
@@ -148,15 +188,19 @@ void MainMenuState::Update(float t)
             return;
         }
 
-        // 1. 사각형을 먼저 그린다.
-           RectRenderer.Render(
+        
+            RectRenderer.Render(context, WhiteRect1);
+            RectRenderer.Render(context, WhiteRect2);
+
+      
+        RectRenderer.Render(
             context,
-            WhiteRect
+            BlackRect1
         );
 
         RectRenderer.Render(
             context,
-            BlackRect
+            BlackRect2
         );
 
 	//위젯에 렌더 전달
