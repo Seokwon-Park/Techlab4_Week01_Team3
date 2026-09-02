@@ -14,11 +14,19 @@
 
 #include "URenderer.h"
 
+
 void GameManager::SetObjRenderer(URenderer* renderer)
 {
 	if (renderer == nullptr) return;
 
 	ObjRenderer = renderer;
+}
+
+void GameManager::LoadTexture(const char* Name, const char* FileName)
+{
+	FTexture2DData data;
+	data.LoadFromFile(FileName);
+	Textures[Name] = ObjRenderer->CreateTexture2D(data);
 }
 
 GameManager::GameManager()
@@ -32,10 +40,43 @@ GameManager::GameManager()
 
 GameManager::~GameManager()
 {
+	for (auto& [Name, Texture] : Textures)
+	{
+		delete Texture;
+	}
+	Textures.clear();
+
 	if (CurrentState != nullptr)
 	{
 		delete CurrentState;
 	}
+}
+
+void GameManager::Init()
+{
+	const char* BrickColors[] =
+	{
+		"blue",
+		"brown",
+		"cyan",
+		"gray",
+		"green",
+		"lime",
+		"orange",
+		"purple",
+		"red",
+		"yellow"
+	};
+
+	for (const char* Color : BrickColors)
+	{
+		std::string Normal = "brick_" + std::string(Color) + "_normal";
+		std::string Cracked = "brick_" + std::string(Color) + "_cracked";
+
+		LoadTexture(Normal.c_str(), ("Image/" + Normal + ".png").c_str());
+		LoadTexture(Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
+	}
+
 }
 
 void GameManager::Update(float t)

@@ -160,17 +160,12 @@ int main()
     const double targetFrameTime = 1000.0 / targetFPS;
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
-
-    FTexture2DData data;
-    data.LoadFromFile("brick.jpg");
-
-    auto result = renderer.CreateTexture2D(data);
-
+    
+    gm.Init();
 
     URandom::Init();
     UAudioSystem::Init();
     UParticleSystem::Init();
-
 
     while (bIsExit == false)
     {
@@ -219,8 +214,6 @@ int main()
         } while (true);
     }
     UAudioSystem::Shutdown();
-
-    delete result;
 
     // 종료 정리
     //ballMng.Release();

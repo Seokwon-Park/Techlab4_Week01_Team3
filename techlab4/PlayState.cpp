@@ -8,38 +8,11 @@ PlayState::PlayState()
 
 PlayState::~PlayState()
 {
-	for (auto& [Name, Texture] : Textures)
-	{
-		delete Texture;
-	}
 }
 
 void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
-
-	const char* BrickColors[] =
-	{
-		"blue",
-		"brown",
-		"cyan",
-		"gray",
-		"green",
-		"lime",
-		"orange",
-		"purple",
-		"red",
-		"yellow"
-	};
-
-	for (const char* Color : BrickColors)
-	{
-		std::string Normal = "brick_" + std::string(Color) + "_normal";
-		std::string Cracked = "brick_" + std::string(Color) + "_cracked";
-
-		LoadTexture(renderer, Normal.c_str(), ("Image/" + Normal + ".png").c_str());
-		LoadTexture(renderer, Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
-	}
 
 
 	Manager.Init(1000);
@@ -113,18 +86,11 @@ void PlayState::Init(URenderer& renderer)
 			UBrick* brick = brickMap.GetBrick(brickMapRow, brickMapCol);
 			if (brick)
 			{
-				brick->SetTexture(Textures["brick_red_normal"]);
+				brick->SetTexture(GameManager::GetTexture("brick_red_normal"));
 				Manager.Add(brick);
 			}
 		}
 	}
-}
-
-void PlayState::LoadTexture(URenderer& renderer, const char* Name, const char* FileName)
-{
-	FTexture2DData data;
-	data.LoadFromFile(FileName);
-	Textures[Name] = renderer.CreateTexture2D(data);
 }
 
 void PlayState::Update(float t)
@@ -212,11 +178,6 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
-	for (auto& [Name, Texture] : Textures)
-	{
-		delete Texture;
-	}
-	Textures.clear();
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{

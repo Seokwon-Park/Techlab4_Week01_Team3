@@ -31,7 +31,6 @@ public:
 
 	//시작 초기화
 	void Init(URenderer& renderer)override;
-	void LoadTexture(URenderer& renderer, const char* Name, const char* FileName);
 	//이동, 충동 등 업데이트
 	void Update(float t)override;
 	//버퍼 업데이트, 드로우 콜 등 렌더
@@ -50,7 +49,5 @@ private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
 	float playerSpeed;
-
-	std::unordered_map<std::string, FTexture2D*> Textures;
 };
 

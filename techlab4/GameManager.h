@@ -1,6 +1,10 @@
 ﻿#pragma once
 #include "EGameState.h"
 
+#include "Texture2D.h"
+#include <unordered_map>
+#include <string>
+
 class IGameState;
 class URenderer;
 
@@ -18,7 +22,7 @@ public:
 	GameManager(const GameManager&) = delete;
 	GameManager& operator=(const GameManager&) = delete;
 
-	//void Init();
+	void Init();
 
 	//t : DeltaSecond를 입력합니다.
 	void Update(float t);
@@ -34,6 +38,18 @@ public:
 
 	//main에서 만든 렌더러를 받기 위함
 	void SetObjRenderer(URenderer* renderer);
+
+	void LoadTexture(const char* Name, const char* FileName);
+
+	inline static FTexture2D* GetTexture(const char* Name) 
+	{
+		auto itr = GetInstance().Textures.find(Name);
+		if (itr != GetInstance().Textures.end())
+		{
+			return itr->second;
+		}
+		return nullptr;
+	};
 	
 private:
 	//생성자를 private으로 하여 막음
@@ -46,5 +62,7 @@ private:
 	IGameState* CurrentState = nullptr;
 	//Object 렌더러
 	URenderer* ObjRenderer = nullptr;
+
+	std::unordered_map<std::string, FTexture2D*> Textures;
 };
 
