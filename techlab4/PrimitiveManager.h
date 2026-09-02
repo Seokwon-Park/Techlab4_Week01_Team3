@@ -37,6 +37,7 @@ struct PrimitiveManager
         {
             Expand();
         }
+        primitive->SetHandle(Size);
         Data[Size++] = primitive;
     }
 
@@ -44,6 +45,7 @@ struct PrimitiveManager
     {
         if (index < 0 || index >= Size) return;
 
+        Data[Size - 1]->SetHandle(Data[index]->GetHandle());
         Data[index] = Data[Size - 1];
         Data[Size - 1] = nullptr;
         Size--;

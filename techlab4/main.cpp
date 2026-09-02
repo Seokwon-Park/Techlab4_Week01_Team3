@@ -185,7 +185,9 @@ int main()
         }
         if (bIsExit) break;
 
-        gm.Update(targetFrameTime);
+        float deltaTime = targetFrameTime / 1000.0f;
+
+        gm.Update(deltaTime);
         gm.Render(renderer);
 
         // ImGui 설정

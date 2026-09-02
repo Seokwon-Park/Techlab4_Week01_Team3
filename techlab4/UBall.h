@@ -6,6 +6,14 @@
 #include "Bar.h"
 #include "UBrick.h"
 
+enum class EBallState
+{
+    Wait,
+    Play
+};
+
+class APlayer;
+
 class UBall : public UPrimitive
 {
 public:
@@ -41,5 +49,12 @@ public:
 	bool HandleCollisionWithBall(UBall* otherBall);
 	bool HandleCollisionWithBar(UBar* bar);
 	bool HandleCollisionWithBrick(UBrick* brick);
+
+    inline void SetState(EBallState InState) { State = InState; }
+
+private:
+    APlayer* LastHit = nullptr;
+
+    EBallState State = EBallState::Play;
 
 };

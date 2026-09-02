@@ -2,6 +2,8 @@
 #include "UBall.h"
 #include "URenderer.h"
 
+#include "ParticleSystem.h"
+
 
 UBrick::UBrick()
 {
@@ -47,6 +49,7 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 
 UBrick::~UBrick()
 {
+	UParticleSystem::SpawnBurst(Location, 15);
 }
 
 void UBrick::UpdatePrimitive(float t)

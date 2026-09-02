@@ -8,15 +8,18 @@
 #include "Random.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
+#include "Life.h"
 
 class PlayState :
     public IGameState
 {
 public:
-	PrimitiveManager ballMng;
-	PrimitiveManager brickMng;
+	PrimitiveManager Manager;
+	std::vector<UBall*> Balls;
+	std::vector<UBrick*> Bricks;
+	std::vector<std::vector<ULife*>> Life;
 	UBar bar1, bar2;
-	APlayer player1, player2;
+	std::vector<APlayer*> Players;
 
 
 	PlayState();

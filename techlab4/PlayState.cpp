@@ -9,7 +9,8 @@ PlayState::PlayState()
 }
 
 PlayState::~PlayState()
-{}
+{
+}
 
 void PlayState::Init(URenderer& renderer)
 {
@@ -19,99 +20,157 @@ void PlayState::Init(URenderer& renderer)
 	data.LoadFromFile("brick.jpg");
 
 	auto result = renderer.CreateTexture2D(data);
-	ballMng.Init(10);
-	brickMng.Init(500);
-	int TargetBallCount = 2;
+
+	Manager.Init(1000);
+
 	bool blsExit = false;
 	bool bEnableGravity = false;
 	playerSpeed = 1000.0f;
-	player1.Setup(EKeyCode::W, EKeyCode::S, playerSpeed, 0);
-	player1.bar->Location = FVector(-700.0f, 0.0f, 0.0f);
-	player1.bar->Texture = result;
-	player2.Setup(EKeyCode::Up, EKeyCode::Down, playerSpeed, 1);
-	player2.bar->Location = FVector(700.0f, 0.0f, 0.0f);
-	player2.bar->Texture = result;
 
-	ballMng.Add(new UBall({ -600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f }));
-	ballMng.Add(new UBall({ 600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f }));
+	Players.resize(2);
+	Players[0] = new APlayer();
+	Players[1] = new APlayer();
+	PlayerSettings Setting;
+	Setting.UpKey = EKeyCode::W;
+	Setting.DownKey = EKeyCode::S;
+	Setting.LaunchKey = EKeyCode::V;
+	Setting.Speed = playerSpeed;
+	Setting.StartLoc = FVector(-700.0f, 0.0f, 0.0f);
+	Setting.PlayerID = 1;
+	Setting.HP = 5;
+	Players[0]->Init(Setting);
 
+	Setting.UpKey = EKeyCode::Up;
+	Setting.DownKey = EKeyCode::Down;
+	Setting.LaunchKey = EKeyCode::Slash;
+	Setting.Speed = playerSpeed;
+	Setting.StartLoc = FVector(700.0f, 0.0f, 0.0f);
+	Setting.PlayerID = -1;
+	Setting.HP = 5;
+	Players[1]->Init(Setting);
+
+	Balls.resize(2);
+	Balls[0] = new UBall({ -600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
+	Balls[1] = new UBall({ 600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
+
+	for (UBall* Ball : Balls)
+	{
+		Manager.Add(Ball);
+	}
+
+	Life.resize(Players.size());
+	for (int i = 0; i < Players.size(); i++)
+	{
+		Manager.Add(Players[i]->GetPrimitive());
+		Life[i].resize(Players[i]->GetHP());
+		for (int j = 0; j < Life[i].size(); j++)
+		{
+			Life[i][j] = new ULife();
+			Life[i][j]->Location = Players[i]->GetActorLocation() - FVector(30.0f, 0.0f, 0.0f) * Players[i]->GetPlayerID() + FVector(0.0f, 40.0f*j, 0.0f);
+			Life[i][j]->Scale = FVector(10.0f, 10.0f, 1.0f);
+			Manager.Add(Life[i][j]);
+		}
+	}
+
+	Bricks.resize(20);
 	//TODO:: 맵 추가후 벽돌맵 하드코딩 수정
-		for (int i = 0; i < 4; ++i)
+	for (int i = 0; i < 4; ++i)
 	{
 		for (int j = 0; j < 5; j++)
 		{
 			float x = -200.0f + j * 100.0f;
 			float y = -300.0f + i * 150.0f;
-			UBrick* brick = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
-			brickMng.Add(brick);
+			Bricks[i * 5 + j] = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
+			Manager.Add(Bricks[i * 5 + j]);
 		}
 	}
-
 }
 
 void PlayState::Update(float t)
 {
-		for (int i = 0; i < ballMng.Size; ++i)
+	for (int i = 0; i < Manager.Size; ++i)
 	{
-		UBall* ball = (UBall*)ballMng.Data[i];
-		ball->UpdatePrimitive(t);
+		Manager.Data[i]->UpdatePrimitive(t);
 	}
-	player1.Update(t / 1000.0f);
-	player2.Update(t / 1000.0f);
-	UParticleSystem::Update(t / 1000.0f);
+
+	for (APlayer* player : Players)
+	{
+		player->Update(t);
+	}
+
 	// 충돌 업데이트
-	for (int i = 0; i < ballMng.Size; ++i)
+	for (int i = 0; i < Manager.Size; ++i)
 	{
-		for (int j = i + 1; j < ballMng.Size; ++j)
+		for (int j = i + 1; j < Manager.Size; ++j)
 		{
-			ballMng.Data[i]->HandleCollision(ballMng.Data[j]);
+			Manager.Data[i]->HandleCollision(Manager.Data[j]);
 		}
-		ballMng.Data[i]->HandleCollision(player1.bar);
-		ballMng.Data[i]->HandleCollision(player2.bar);
 	}
-	for (int i = 0; i < brickMng.Size; ++i)
+
+	for (int i = 0; i < Bricks.size(); ++i)
 	{
-		for (int j = 0; j < ballMng.Size; ++j)
+		if (Bricks[i] && Bricks[i]->BrickLife <= 0)
 		{
-			ballMng.Data[j]->HandleCollision(brickMng.Data[i]);
-		}
-		if (dynamic_cast<UBrick*>(brickMng.Data[i])->BrickLife <= 0)
-		{
-			delete brickMng.Data[i];
-			brickMng.RemovePrimitive(i);
+			Manager.RemovePrimitive(Bricks[i]->GetHandle());
+			delete Bricks[i];
+			Bricks[i] = nullptr;
 			i--;
 		}
 	}
-	std::cout << "playstate update" << std::endl;
+
+	for (int i = 0; i < Balls.size(); ++i)
+	{
+		UBall* Ball = Balls[i];
+		if (Ball->Location.x - Ball->Radius < -800.0f)
+		{
+			Players[0]->DoDamage(1);
+			Manager.RemovePrimitive(Life[0].back()->GetHandle());
+			delete Life[0].back();
+			Life[0].pop_back();
+			Players[0]->ResetBall(Ball);
+		}
+		else if (Ball->Location.x + Ball->Radius > 800.0f)
+		{
+			Players[1]->DoDamage(1);
+			Manager.RemovePrimitive(Life[1].back()->GetHandle());
+			delete Life[1].back();
+			Life[1].pop_back();
+			Players[1]->ResetBall(Ball);
+		}
+	}
+
+	
 
 }
 
-void PlayState::Render(URenderer &renderer)
+void PlayState::Render(URenderer& renderer)
 {
 	renderer.Prepare();
 	renderer.PrepareShader();
-	player1.bar->RenderPrimitive(renderer);
-	player2.bar->RenderPrimitive(renderer);
+	for (APlayer* player : Players)
+	{
+		player->Render(renderer);
+	}
 	UParticleSystem::Render(renderer);
-	for (int i = 0; i < brickMng.Size; ++i)
+	for (int i = 0; i < Manager.Size; ++i)
 	{
-		brickMng.Data[i]->RenderPrimitive(renderer);
+		Manager.Data[i]->RenderPrimitive(renderer);
 	}
-	for (int i = 0; i < ballMng.Size; ++i)
-	{
-		ballMng.Data[i]->RenderPrimitive(renderer);
-	}
-	std::cout << "playstate render" << std::endl;
 }
 
 void PlayState::Exit()
 {
-	ballMng.Release();
-	brickMng.Release();
+	Manager.Release();
+	for (int i = 0; i < Players.size(); i++)
+	{
+		delete Players[i];
+		Players[i] = nullptr;
+	}
 }
 
 void PlayState::Pause(bool pPause)
-{}
+{
+}
 
 //GameManager에게 ChangeState를 호출하는 예시 함수
 void PlayState::CallChangeState()
