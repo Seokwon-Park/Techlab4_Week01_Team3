@@ -14,7 +14,7 @@
 #include "URenderer.h"
 #include "GameManager.h"
 
-	MainMenuState::MainMenuState()
+MainMenuState::MainMenuState()
 {
 	Widget = nullptr;
 	SelectCursor = nullptr;
@@ -68,93 +68,83 @@ void MainMenuState::Init(URenderer& renderer)
 	}
 
 	UAudioSystem::PlayBGM("Title");
-   
 
-    //  흰색 사각형
-    WhiteRect1.Create(
-        device,
-        12.0f,   // X
-        85.0f,// Y
+
+	//  흰색 사각형
+	WhiteRect1.Create(
+		device,
+		12.0f,   // X
+		85.0f,// Y
 		0.7f,//z
-        140.0f,   // 가로
-        50.0f,   // 세로
-        DirectX::XMFLOAT4(
-            1.0f,
-            1.0f,
-            1.0f,
-            1.0f
-        )
-    );
-    // 검은색 사각형
-    BlackRect1.Create(
-        device,
-        12.0f,  // X
-        85.0f,     // Y
-        0.3f,  //z
-        135.0f,   // 가로
-        43.0f,   // 세로
-        DirectX::XMFLOAT4(
-            0.0f,
-            0.0f,
-            0.0f,
-            1.0f
-        )
-    );
+		140.0f,   // 가로
+		50.0f,   // 세로
+		DirectX::XMFLOAT4(
+			1.0f,
+			1.0f,
+			1.0f,
+			1.0f
+		)
+	);
+	// 검은색 사각형
+	BlackRect1.Create(
+		device,
+		12.0f,  // X
+		85.0f,     // Y
+		0.3f,  //z
+		135.0f,   // 가로
+		43.0f,   // 세로
+		DirectX::XMFLOAT4(
+			0.0f,
+			0.0f,
+			0.0f,
+			1.0f
+		)
+	);
 
-    WhiteRect2.Create(
-        device,
-        12.0f,   // X
-        -15.0f,// Y
-        0.7f,//z
-        140.0f,   // 가로
-        50.0f,   // 세로
-        DirectX::XMFLOAT4(
-            1.0f,
-            1.0f,
-            1.0f,
-            1.0f
-        )
-    );
+	WhiteRect2.Create(
+		device,
+		12.0f,   // X
+		-15.0f,// Y
+		0.7f,//z
+		140.0f,   // 가로
+		50.0f,   // 세로
+		DirectX::XMFLOAT4(
+			1.0f,
+			1.0f,
+			1.0f,
+			1.0f
+		)
+	);
 
-    // 왼쪽의 검은색 사각형
-    BlackRect2.Create(
-        device,
-        12.0f,  // X
-        -15.0f,     // Y
-        0.3f,  //z
-        135.0f,   // 가로
-        43.0f,   // 세로
-        DirectX::XMFLOAT4(
-            0.0f,
-            0.0f,
-            0.0f,
-            1.0f
-        )
-    );
-
-	bar = new UBar();
-	bar->Scale = FVector(600.0f, 150.0f, 1.0f);
-	//bar->SetTexture(GameManager::GetTexture("BarSero"));
-
-	menuLocation.resize(2);
-	menuLocation[0] = FVector(0.0f, 20.0f, 0.0f);
-	menuLocation[1] = FVector(0.0f, -200.0f, 0.0f);
+	// 왼쪽의 검은색 사각형
+	BlackRect2.Create(
+		device,
+		12.0f,  // X
+		-15.0f,     // Y
+		0.3f,  //z
+		135.0f,   // 가로
+		43.0f,   // 세로
+		DirectX::XMFLOAT4(
+			0.0f,
+			0.0f,
+			0.0f,
+			1.0f
+		)
+	);
 }
 
 void MainMenuState::Update(float t)
 {
-    WhiteBlinkTimer += t;
+	WhiteBlinkTimer += t;
 
-    if (WhiteBlinkTimer >= WhiteBlinkInterval)
-    {
-        WhiteBlinkTimer = 0.0f;
+	if (WhiteBlinkTimer >= WhiteBlinkInterval)
+	{
+		WhiteBlinkTimer = 0.0f;
 
-        IsWhiteRectVisible =
-            !IsWhiteRectVisible;
-    }
+		IsWhiteRectVisible =
+			!IsWhiteRectVisible;
+	}
 
-	bar->Location = menuLocation[currentIx];
-	delayCur += t;
 
 	if (!Widget) return;
 	//위젯 위아래 조작
@@ -172,39 +162,6 @@ void MainMenuState::Update(float t)
 	if (FInput::IsKeyPressed(EKeyCode::Space))
 	{
 		Widget->ClickMainMenuSpaceBar();
-	}
-
-
-	if (FInput::IsKeyPressed(EKeyCode::Space) || FInput::IsKeyPressed(EKeyCode::Enter))
-	{
-		switch (currentIx)
-		{
-		case 0:
-		{
-			GameManager::GetInstance().ChangeState(EGameState::Playing);
-			break;
-		}
-		case 1:
-		{
-			GameManager::GetInstance().Shutdown();
-			break;
-		}
-		default:
-			break;
-		}
-	}
-	if (delayCur < delay)return;
-	if (FInput::IsKeyDown(EKeyCode::Down))
-	{
-		currentIx = currentIx + 1;
-		currentIx %= 2;
-		delayCur = 0;
-	}
-	else if (FInput::IsKeyDown(EKeyCode::Up))
-	{
-		currentIx = currentIx + 3;
-		currentIx %= 2;
-		delayCur = 0;
 	}
 }
 
@@ -254,13 +211,9 @@ void MainMenuState::Render(
 	renderer.PrepareBGShader();
 
 	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
-	
+
 	//위젯에 렌더 전달
 	Widget->Render(FontManager::GetInstance().GetTextRenderer());
-
-	renderer.PrepareShader();
-
-	bar->RenderPrimitive(renderer);
 }
 
 void MainMenuState::Exit()
