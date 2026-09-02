@@ -1,6 +1,10 @@
 ﻿#include "CreditState.h"
 #include "WidgetBase.h"
 #include "FontManager.h"
+#include "GameManager.h"
+
+#include "Input.h"
+#include "KeyCode.h"
 
 #include <iostream>
 
@@ -25,11 +29,11 @@ void CreditState::Init(URenderer& renderer)
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> CreditData = {
-		{L"Credit State", -60, 400},
-		{L"박석원", -50, 300},
-		{L"박서진", -50, 200},
-		{L"조영호", -50, 100},
-		{L"조혁", -50, 0},
+		{L"Credit State", -95, 100, 0.f, 0.f, 3.f},
+		{L"박석원", -50, 100, 0.f, 0.f, 1.5f},
+		{L"박서진", -50, 0, 0.f, 0.f, 1.5f},
+		{L"조영호", -50, -100, 0.f, 0.f, 1.5f},
+		{L"조혁", -50, -200, 0.f, 0.f, 1.5f}, 
 	};
 
 	Widget->Init(CreditData);
@@ -37,6 +41,11 @@ void CreditState::Init(URenderer& renderer)
 
 void CreditState::Update(float t)
 {
+	//선택
+	if (FInput::IsKeyPressed(EKeyCode::Space))
+	{
+		GameManager::GetInstance().ChangeState(EGameState::MainMenu);
+	}
 }
 
 void CreditState::Render(URenderer& renderer)

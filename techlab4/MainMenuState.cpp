@@ -13,7 +13,6 @@
 #include <string>
 #include "URenderer.h"
 #include "GameManager.h"
-#include "Input.h"
 
 	MainMenuState::MainMenuState()
 {
