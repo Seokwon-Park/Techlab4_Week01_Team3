@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "Bar.h"
 class MainMenuState :
     public IGameState
 {
@@ -19,5 +20,14 @@ public:
 	void Pause(bool pPause)override;
 
 	EGameState GetStateType() const override { return EGameState::MainMenu; }
+
+	UBar* bar;
+	int currentIx = 0;
+
+	float delayCur = 0.0f;
+
+	float delay = 0.2f;
+
+	std::vector<FVector> menuLocation;
 };
 

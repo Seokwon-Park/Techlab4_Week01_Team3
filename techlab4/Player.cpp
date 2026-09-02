@@ -7,6 +7,8 @@ APlayer::APlayer()
 {
 	bar = new UBar();
 	bar->Owner = this;
+
+	bar->SetTexture(GameManager::GetTexture("Bar"));
 }
 
 APlayer::~APlayer()

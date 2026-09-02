@@ -163,7 +163,7 @@ int main()
     UAudioSystem::Init();
     UParticleSystem::Init();
 
-    gm.Init();
+    gm.Init(&bIsExit);
 
     while (bIsExit == false)
     {
