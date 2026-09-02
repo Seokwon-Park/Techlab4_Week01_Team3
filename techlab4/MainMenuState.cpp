@@ -36,7 +36,7 @@ void MainMenuState::Init(URenderer& renderer)
 
 	std::vector<TextBlockData> MainMenuData = {
 		//{L"크레딧", 0, 0},
-		{L"종료", -50, -250},
+		{L"종료", -25, -250},
 		{L"게임시작", -50, -150}
 	};
 
@@ -73,7 +73,7 @@ void MainMenuState::Init(URenderer& renderer)
     WhiteRect1.Create(
         device,
         12.0f,   // X
-		-200.0f,// Y
+		-265.0f,// Y
 		0.7f,//z
         140.0f,   // 가로
         50.0f,   // 세로
@@ -88,7 +88,7 @@ void MainMenuState::Init(URenderer& renderer)
     BlackRect1.Create(
         device,
         12.0f,  // X
-		-200.0f,     // Y
+		-265.0f,     // Y
         0.3f,  //z
         135.0f,   // 가로
         43.0f,   // 세로
@@ -103,7 +103,7 @@ void MainMenuState::Init(URenderer& renderer)
     WhiteRect2.Create(
         device,
         12.0f,   // X
-        -150.0f,// Y
+        -165.0f,// Y
         0.7f,//z
         140.0f,   // 가로
         50.0f,   // 세로
@@ -119,7 +119,7 @@ void MainMenuState::Init(URenderer& renderer)
     BlackRect2.Create(
         device,
         12.0f,  // X
-        -150.0f,     // Y
+        -165.0f,     // Y
         0.3f,  //z
         135.0f,   // 가로
         43.0f,   // 세로
@@ -210,10 +210,6 @@ void MainMenuState::Render(
 		context,
 		BlackRect2
 	);
-
-	renderer.PrepareBGShader();
-
-	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
 
 	//위젯에 렌더 전달
 	Widget->Render(FontManager::GetInstance().GetTextRenderer());
