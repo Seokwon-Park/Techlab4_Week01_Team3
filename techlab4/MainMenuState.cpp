@@ -36,14 +36,14 @@ void MainMenuState::Init(URenderer& renderer)
 
 	std::vector<TextBlockData> MainMenuData = {
 		//{L"크레딧", 0, 0},
-		{L"종료", -50, 0},
-		{L"게임시작", -50, 100}
+		{L"종료", -50, -250},
+		{L"게임시작", -50, -150}
 	};
 
 	Widget->Init(MainMenuData);
 
 	//커서는 따로 관리
-	TextBlockData CursorData = { L">", -100, 100 };
+	TextBlockData CursorData = { L">", -100, -150 };
 	SelectCursor = new TextBlock();
 	Widget->AddTextBlock(SelectCursor, CursorData);
 
