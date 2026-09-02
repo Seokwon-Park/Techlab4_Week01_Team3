@@ -1,4 +1,5 @@
 ﻿#include "GameManager.h"
+#include "URenderer.h"
 #include "IGameState.h"
 #include "MainMenuState.h"
 #include "PlayState.h"
@@ -24,7 +25,7 @@ GameManager::GameManager()
 {
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
-	CurrentState->Init();
+	CurrentState->Init(*ObjRenderer);
 
 	//렌더러 생성 여기서??
 }
@@ -69,11 +70,11 @@ void GameManager::Update(float t)
 
 }
 
-void GameManager::Render()
+void GameManager::Render(URenderer& renderer)
 {
 	if (!CurrentState) return;
 
-	//CurrentState->Render();
+	CurrentState->Render(renderer);
 }
 
 void GameManager::ChangeState(EGameState NewState)
@@ -114,7 +115,8 @@ void GameManager::ChangeState(EGameState NewState)
 		assert(CurrentState != nullptr && "Change State 생성 실패");
 
 		//새로운 State 초기화
-		CurrentState->Init();
+		CurrentState->Init(*ObjRenderer);
+		std::cout << "state 전환 완료" << std::endl;
 	}
 
 	

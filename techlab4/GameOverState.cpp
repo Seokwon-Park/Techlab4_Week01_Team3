@@ -8,7 +8,7 @@ GameOverState::GameOverState()
 GameOverState::~GameOverState()
 {}
 
-void GameOverState::Init()
+void GameOverState::Init(URenderer& renderer)
 {
 	std::cout << "this is GameOver" << std::endl;
 }

@@ -1,14 +1,29 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "Bar.h"
+#include "UBall.h"
+#include "UBrick.h"
+#include "PrimitiveManager.h"
+#include "Player.h"
+#include "Random.h"
+#include "AudioSystem.h"
+#include "ParticleSystem.h"
+
 class PlayState :
     public IGameState
 {
 public:
+	PrimitiveManager ballMng;
+	PrimitiveManager brickMng;
+	UBar bar1, bar2;
+	APlayer player1, player2;
+
+
 	PlayState();
 	virtual ~PlayState();
 
 	//시작 초기화
-	void Init()override;
+	void Init(URenderer& renderer)override;
 	//이동, 충동 등 업데이트
 	void Update(float t)override;
 	//버퍼 업데이트, 드로우 콜 등 렌더
@@ -26,5 +41,6 @@ public:
 private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
+	float playerSpeed;
 };
 

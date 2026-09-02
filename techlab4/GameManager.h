@@ -22,7 +22,7 @@ public:
 
 	//t : DeltaSecond를 입력합니다.
 	void Update(float t);
-	void Render();
+	void Render(URenderer& renderer);
 
 	//State 바꾸기
 	void ChangeState(EGameState NewState);

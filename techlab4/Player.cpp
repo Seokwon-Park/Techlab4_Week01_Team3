@@ -1,18 +1,23 @@
 #include "Player.h"
 #include "Input.h"
 
+APlayer::APlayer()
+{
+	bar = new UBar();
+}
+
 void APlayer::Update(float dt)
 {
 	if(FInput::IsKeyDown(Key1))
 	{
-		if (Bar->Location.y + Bar->Scale.y / 2 > 450) return;
-		Bar->ApplyVelocity(FVector(0.0f, Speed, 0.0f));
+		if (bar->Location.y + bar->Scale.y / 2 > 450) return;
+		bar->ApplyVelocity(FVector(0.0f, Speed, 0.0f));
 	}
 	if(FInput::IsKeyDown(Key2))
 	{
-		if (Bar->Location.y - Bar->Scale.y / 2 < -450) return;
-		Bar->ApplyVelocity(FVector(0.0f, -Speed, 0.0f));
+		if (bar->Location.y - bar->Scale.y / 2 < -450) return;
+		bar->ApplyVelocity(FVector(0.0f, -Speed, 0.0f));
 	}
 
-	Bar->UpdatePrimitive(dt);
+	bar->UpdatePrimitive(dt);
 }

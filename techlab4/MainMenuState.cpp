@@ -7,7 +7,7 @@ MainMenuState::MainMenuState()
 MainMenuState::~MainMenuState()
 {}
 
-void MainMenuState::Init()
+void MainMenuState::Init(URenderer& renderer)
 {
 	std::cout << "this is MainMenu" << std::endl;
 }
