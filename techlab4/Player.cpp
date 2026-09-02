@@ -6,6 +6,7 @@
 APlayer::APlayer()
 {
 	bar = new UBar();
+	bar->Owner = this;
 }
 
 APlayer::~APlayer()
@@ -36,7 +37,7 @@ void APlayer::Update(float dt)
 		{
 			UBall* ball = OwnBalls.back();
 			ball->SetState(EBallState::Play);
-			ball->Velocity = FVector(URandom::GetFloat(20.0f, 30.0f), URandom::GetFloat(-30.0f, 30.0f), 0.0f) * PlayerID;
+			ball->Velocity = FVector(12.0f, URandom::GetFloat(-5.0f, 5.0f), 0.0f) * PlayerID;
 			OwnBalls.pop_back();
 		}
 	}
