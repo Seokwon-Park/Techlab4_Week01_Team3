@@ -21,6 +21,8 @@ void WidgetBase::Init(const std::vector<TextBlockData>& pTextBlockDatas)
 	{
 		//새로운 TextBlock 생성 후 버퍼 생성
 		TextBlock* NewBlock = new TextBlock();
+		NewBlock->SetOffset(TextBlockData.offsetx, TextBlockData.offsety);
+		NewBlock->SetScale(TextBlockData.scale);
 		NewBlock->CreateTextBuffer(FontManager::GetInstance().GetTextRenderer()->GetDevice(), FontManager::GetInstance().GetFontData(),
 								   TextBlockData.Text, TextBlockData.posX, TextBlockData.posY);
 
@@ -47,6 +49,7 @@ void WidgetBase::Render(FTextRenderer* textrenderer)
 			textrenderer->UpdateOffsetDrawConstantData(DirectX::XMFLOAT2(0.f, offsetValue));
 		}*/
 		textrenderer->UpdateOffsetDrawConstantData(DirectX::XMFLOAT2(ElemTextBlock->GetOffset()));
+		textrenderer->UpdateScaleDrawConstantData(ElemTextBlock->GetScale());
 		textrenderer->Render(FontManager::GetInstance().GetTextRenderer()->GetDeviceContext(), *ElemTextBlock->GetTextBuffer());
 	}
 	

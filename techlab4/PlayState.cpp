@@ -24,8 +24,10 @@ void PlayState::Init(URenderer& renderer)
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> PlayStateData = {
-		{L"HP", 0, 400},
-		{L"Play State", 0, 400},
+		{L"HP", -790, 400},
+		{L"Player1", -790, 370},
+		{L"HP", 750, 400},
+		{L"Player2", 690, 370},
 	};
 
 	Widget->Init(PlayStateData);
@@ -226,9 +228,22 @@ void PlayState::Update(float t)
 	}
 }
 
+//void PlayState::Render(URenderer& renderer)
+//{
+//
+//	for (APlayer* player : Players)
+//	{
+//		player->Render(renderer);
+//	}
+//	UParticleSystem::Render(renderer);
+//	for (int i = 0; i < Manager.Size; ++i)
+//	{
+//		Manager.Data[i]->RenderPrimitive(renderer);
+//	}
+//}
+
 void PlayState::Render(URenderer& renderer)
 {
-
 	for (APlayer* player : Players)
 	{
 		player->Render(renderer);
@@ -238,10 +253,7 @@ void PlayState::Render(URenderer& renderer)
 	{
 		Manager.Data[i]->RenderPrimitive(renderer);
 	}
-}
 
-void PlayState::Render(URenderer& renderer)
-{
 	if (!Widget) return;
 
 	//위젯에 렌더 전달

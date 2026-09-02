@@ -18,6 +18,8 @@ public:
 	
 	DirectX::XMFLOAT2 GetOffset()const;
 	void SetOffset(float pOffsetX, float pOffsetY);
+	float GetScale()const;
+	void SetScale(float pScale);
 
 private:
 	// 문자 데이터 버퍼
@@ -25,5 +27,6 @@ private:
 
 	float offsetx = 0.f;
 	float offsety = 0.f;
+	float scale = 1.f;
 };
 

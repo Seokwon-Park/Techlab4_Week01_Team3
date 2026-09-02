@@ -26,5 +26,7 @@ public:
 
 private:
 	WidgetBase* Widget;
+
+	float SumTime = 0.f;
 };
 

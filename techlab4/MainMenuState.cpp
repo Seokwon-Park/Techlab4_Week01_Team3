@@ -206,12 +206,12 @@ void MainMenuState::Render(
 		BlackRect2
 	);
 
-	//위젯에 렌더 전달
-	Widget->Render(FontManager::GetInstance().GetTextRenderer());
-
 	renderer.PrepareBGShader();
 
 	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
+	
+	//위젯에 렌더 전달
+	Widget->Render(FontManager::GetInstance().GetTextRenderer());
 }
 
 void MainMenuState::Exit()

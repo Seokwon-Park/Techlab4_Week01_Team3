@@ -152,7 +152,7 @@ int main()
     FontManager::GetInstance().SetTextRenderer(&TextRenderer);
     FontManager::GetInstance().SetFntFilePath("Resource\\Text\\Hangle_Eng_Num.fnt");
     FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\Hangle_Eng_Num_0.tga");
-    FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, width, height);
+    FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, Config::Window::windowWidth, Config::Window::windowHeight);
 
 
     //게임 매니저에 렌더러 넘겨주기.

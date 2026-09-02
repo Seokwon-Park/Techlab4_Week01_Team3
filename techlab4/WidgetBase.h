@@ -10,6 +10,9 @@ struct TextBlockData
 	std::wstring Text;
 	int posX;
 	int posY;
+	float offsetx = 0.f;
+	float offsety = 0.f;
+	float scale = 1.f;
 };
 
 class WidgetBase

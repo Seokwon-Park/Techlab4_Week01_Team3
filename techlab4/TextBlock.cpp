@@ -47,3 +47,13 @@ void TextBlock::SetOffset(float pOffsetX, float pOffsetY)
 	offsetx = pOffsetX;
 	offsety = pOffsetY;
 }
+
+float TextBlock::GetScale() const
+{
+	return scale;
+}
+
+void TextBlock::SetScale(float pScale)
+{
+	scale = pScale;
+}
