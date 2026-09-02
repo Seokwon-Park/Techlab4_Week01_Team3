@@ -19,7 +19,7 @@ class FTexture2D
 {
 public:
 	FTexture2D() = default;
-	~FTexture2D() = default;
+	~FTexture2D();
 
 	friend class URenderer;
 private:
