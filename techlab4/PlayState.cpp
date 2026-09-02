@@ -228,7 +228,6 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
-	UAudioSystem::StopBGM();
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{
@@ -252,10 +251,10 @@ void PlayState::KingDead(UBrick* brick)
 {
 	//TODO:: king brick 파괴 또는 메시지 띄우기 후에 입력 받아서 state 변환
 	std::cout << "King is Dead" << std::endl;
+	std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID() << std::endl;
 	//TODO:: GAMEOVER 띄워주기
 	UAudioSystem::PlaySFX("KingDead");
 	GameOver();
-	std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID() << std::endl;
 }
 
 void PlayState::GameOver()

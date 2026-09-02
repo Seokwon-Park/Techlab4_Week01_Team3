@@ -80,7 +80,7 @@ bool UBrick::HandleCollision(UPrimitive* other)
 	UBall* otherBall = dynamic_cast<UBall*>(other);
 	if (!otherBall) return false;
 	LastHitPlayer = otherBall->GetBallOwner();
-	BrickLife -= 5;
+	BrickLife -= 1;
 	std::cout << "Block Life: " << BrickLife << '\n';
 	return true;
 }
