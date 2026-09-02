@@ -38,6 +38,10 @@ FTextRenderer::FTextRenderer()
     , TextInputLayout(nullptr)
     , SamplerState(nullptr)
     , BlendState(nullptr)
+    , Device(nullptr)
+    , DeviceContext(nullptr)
+    , DrawConstantBuffer(nullptr)
+    , DrawConstantData(DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), DirectX::XMFLOAT2(0.f, 0.f), 1.f, 0.f)
 {
 }
 
@@ -90,6 +94,20 @@ bool FTextRenderer::Initialize(
       {
           return false;
       }
+
+      //DrawParams Constant Buffer
+      D3D11_BUFFER_DESC DrawParamsDesc = {};
+      DrawParamsDesc.Usage = D3D11_USAGE_DYNAMIC;
+      DrawParamsDesc.ByteWidth = sizeof(TextDrawParams);
+      DrawParamsDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+      DrawParamsDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+      hr = device->CreateBuffer(&DrawParamsDesc, nullptr, &DrawConstantBuffer);
+      if (FAILED(hr))
+      {
+          DebugBreak();
+          return false;
+      }
+
 
       if (!CreateShaders(device))
       {
@@ -257,6 +275,15 @@ void FTextRenderer::Render(
     // 텍스트용 Projection 연결
     BindProjection(context);
 
+    //Draw Param Constant Buffer 연결
+    D3D11_MAPPED_SUBRESOURCE mapped;
+    context->Map(DrawConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+    memcpy(mapped.pData, &DrawConstantData, sizeof(DrawConstantData));
+    context->Unmap(DrawConstantBuffer, 0);
+
+    context->VSSetConstantBuffers(1, 1, &DrawConstantBuffer);
+
+
     //  픽셀 Shader
     context->PSSetShader(
         TextPixelShader,
@@ -398,7 +425,7 @@ bool FTextRenderer::CreateShaders(
 
     HRESULT hr =
         D3DCompileFromFile(
-            L"TextVertexShader.hlsl",
+            L"TextVertexShader.hlsl", 
             nullptr,
             D3D_COMPILE_STANDARD_FILE_INCLUDE,
             "mainVS",
@@ -410,7 +437,7 @@ bool FTextRenderer::CreateShaders(
         );
 
     if (FAILED(hr))
-    {
+    { 
         if (errorBlob)
         {
             OutputDebugStringA(
@@ -632,6 +659,16 @@ bool FTextRenderer::CreateBlendState(
 
 
     return SUCCEEDED(hr);
+}
+
+void FTextRenderer::UpdateScaleDrawConstantData(float newscale)
+{
+    DrawConstantData.scale = newscale;
+}
+
+void FTextRenderer::UpdateOffsetDrawConstantData(DirectX::XMFLOAT2 newoffset)
+{
+    DrawConstantData.offset = newoffset;
 }
 
 bool FTextRenderer::LoadFontTexture(

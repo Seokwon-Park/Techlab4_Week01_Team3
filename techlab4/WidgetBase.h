@@ -30,6 +30,9 @@ public:
 	//개별 TextBlock 등록
 	void AddTextBlock(TextBlock* NewBlock, TextBlockData& BlockData);
 
+	void UpdateSelectedCursor(int plusindex);
+
+	void ClickMainMenuSpaceBar();
 
 private:
 	std::vector<TextBlock*> Blocks;

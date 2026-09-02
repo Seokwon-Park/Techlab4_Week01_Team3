@@ -30,15 +30,15 @@ void MainMenuState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> MainMenuData = {
-		{L"크레딧", 0, 0},
-		{L"종료", 0, -100},
-		{L"게임시작", 0, 100}
+		//{L"크레딧", 0, 0},
+		{L"종료", -50, 0},
+		{L"게임시작", -50, 100}
 	};
 
 	Widget->Init(MainMenuData);
 
 	//커서는 따로 관리
-	TextBlockData CursorData = { L">", -100, 0 };
+	TextBlockData CursorData = { L">", -100, 100 };
 	SelectCursor = new TextBlock();
 	Widget->AddTextBlock(SelectCursor, CursorData);
 
@@ -46,19 +46,22 @@ void MainMenuState::Init()
 
 void MainMenuState::Update(float t)
 {
+	if (!Widget) return;
 	//위젯 위아래 조작
 	if (FInput::IsKeyPressed(EKeyCode::W))
 	{
-
+		Widget->UpdateSelectedCursor(1);
+		//std::cout << "W" << std::endl;
 	}
 	if (FInput::IsKeyPressed(EKeyCode::S))
 	{
-
+		Widget->UpdateSelectedCursor(-1);
+		//std::cout << "S" << std::endl;
 	}
 	//선택
-	if (FInput::IsKeyPressed(EKeyCode::Enter))
+	if (FInput::IsKeyPressed(EKeyCode::Space))
 	{
-
+		Widget->ClickMainMenuSpaceBar();
 	}
 }
 

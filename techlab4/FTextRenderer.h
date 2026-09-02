@@ -13,6 +13,14 @@
 
 using Microsoft::WRL::ComPtr;
 
+struct TextDrawParams
+{
+    DirectX::XMFLOAT4 textColor;
+    DirectX::XMFLOAT2 offset;
+    float scale;
+    float pad;
+};
+
 class FTextRenderer
 {
 public:
@@ -56,6 +64,9 @@ public:
     ID3D11Device* GetDevice()const { return Device; }
     ID3D11DeviceContext* GetDeviceContext()const { return DeviceContext; }
 
+    //DrawConstant 멤버 업데이트
+    void UpdateScaleDrawConstantData(float newscale);
+    void UpdateOffsetDrawConstantData(DirectX::XMFLOAT2 newoffset);
 
 private:
 
@@ -71,6 +82,7 @@ private:
     bool CreateBlendState(
         ID3D11Device* device
     );
+
 
 private:
 
@@ -99,4 +111,8 @@ private:
 
     ID3D11Device* Device;
     ID3D11DeviceContext* DeviceContext;
+
+    ID3D11Buffer* DrawConstantBuffer;
+    TextDrawParams DrawConstantData;
+
 };
