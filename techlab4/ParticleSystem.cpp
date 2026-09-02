@@ -4,7 +4,7 @@
 
 UParticleSystem* UParticleSystem::Instance = nullptr;
 
-bool UParticleSystem::Init(int InMaxChannels, unsigned int InFlagBits)
+bool UParticleSystem::Init()
 {
 	if (Instance) return false;
 	Instance = new UParticleSystem();

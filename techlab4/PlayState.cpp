@@ -90,6 +90,7 @@ void PlayState::Init(URenderer& renderer)
 			if (brick)
 			{
 				brick->SetTexture(GameManager::GetTexture("brick_red_normal"));
+				brick->SetCracked(GameManager::GetTexture("brick_red_cracked"));
 				Manager.Add(brick);
 			}
 		}
@@ -105,7 +106,13 @@ void PlayState::Update(float t)
 
 	for (APlayer* player : Players)
 	{
+		if (player->GetHP() <= 0)
+		{
+			GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
+			return;
+		}
 		player->Update(t);
+		
 	}
 
 	// 충돌 업데이트

@@ -26,7 +26,7 @@ public:
     UParticleSystem(const UParticleSystem&) = delete;
     UParticleSystem& operator=(const UParticleSystem&) = delete;
 
-    static bool Init(int InMaxChannels = 512, unsigned int InFlagBits = 0);
+    static bool Init();
     static void Shutdown();
 
     static void Update(float deltaTime);
