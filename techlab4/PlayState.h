@@ -8,6 +8,9 @@
 #include "Random.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
+#include "GameManager.h"
+#include "EGameState.h"
+#include "BrickMap.h"
 
 class PlayState :
     public IGameState
@@ -17,6 +20,7 @@ public:
 	PrimitiveManager brickMng;
 	UBar bar1, bar2;
 	APlayer player1, player2;
+	BrickMap brickMap;
 
 
 	PlayState();
