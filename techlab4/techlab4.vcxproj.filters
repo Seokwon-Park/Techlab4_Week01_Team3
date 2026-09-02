@@ -153,6 +153,15 @@
     <ClInclude Include="RectBuffer.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Life.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="BrickMap.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Config.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Imgui\imgui.cpp">
@@ -257,6 +266,12 @@
     <ClCompile Include="RectRender.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Life.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="BrickMap.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="ShaderW0.hlsl">
@@ -272,6 +287,9 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="TextVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="ShaderBG.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

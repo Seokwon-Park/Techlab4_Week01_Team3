@@ -2,6 +2,9 @@
 
 #include "UPrimitive.h"
 #include "Texture2D.h"
+#include "Config.h"
+
+class APlayer;
 
 class UBar : public UPrimitive
 {
@@ -17,11 +20,13 @@ public:
 	FVector Location;
 	FVector Velocity;
 
-	float Width = 20.0f;
-	float Height = 100.0f;
+	APlayer* Owner;
+
+	float Width = Config::Bar::barWidth;
+	float Height = Config::Bar::barHeight;
 	FVector Scale = FVector(Width, Height, 1.0f);
 
-	FTexture2D* Texture = nullptr;
+
 
 	float MaxX;
 	float MinX;

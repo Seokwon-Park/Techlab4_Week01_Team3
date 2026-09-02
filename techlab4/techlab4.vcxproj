@@ -143,6 +143,8 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClInclude Include="FTextBuffer.h" />
     <ClInclude Include="FTextRenderer.h" />
     <ClInclude Include="Bar.h" />
+    <ClInclude Include="BrickMap.h" />
+    <ClInclude Include="Config.h" />
     <ClInclude Include="CreditState.h" />
     <ClInclude Include="EGameState.h" />
     <ClInclude Include="FVector.h" />
@@ -160,6 +162,7 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClInclude Include="Imgui\imstb_truetype.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="KeyCode.h" />
+    <ClInclude Include="Life.h" />
     <ClInclude Include="MainMenuState.h" />
     <ClInclude Include="MouseButton.h" />
     <ClInclude Include="ParticleSystem.h" />
@@ -188,6 +191,7 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClCompile Include="AudioClip.cpp" />
     <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="Bar.cpp" />
+    <ClCompile Include="BrickMap.cpp" />
     <ClCompile Include="CreditState.cpp" />
     <ClCompile Include="EGameState.cpp" />
     <ClCompile Include="GameManager.cpp" />
@@ -201,6 +205,7 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClCompile Include="Imgui\imgui_tables.cpp" />
     <ClCompile Include="Imgui\imgui_widgets.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Life.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainMenuState.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
@@ -221,6 +226,10 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     </FxCompile>
     <FxCompile Include="RectShader.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="ShaderBG.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="ShaderW0.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>

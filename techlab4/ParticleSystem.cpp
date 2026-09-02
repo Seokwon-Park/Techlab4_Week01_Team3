@@ -4,7 +4,7 @@
 
 UParticleSystem* UParticleSystem::Instance = nullptr;
 
-bool UParticleSystem::Init(int InMaxChannels, unsigned int InFlagBits)
+bool UParticleSystem::Init()
 {
 	if (Instance) return false;
 	Instance = new UParticleSystem();
@@ -31,12 +31,12 @@ void UParticleSystem::Render(URenderer& renderer)
 {
 	for (auto& p : Instance->Particles)
 	{
-		renderer.UpdateConstant(p.Position, FVector(), FVector(p.Size, p.Size, p.Size));
-		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
+		renderer.UpdateConstant(p.Position, FVector(0.0f, 0.0f, p.Rotation), FVector(p.Size, p.Size, p.Size));
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, p.texture);
 	}
 }
 
-void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount)
+void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount, FTexture2D* ParticleTexture)
 {
 	for (int i = 0; i < ParticleCount; ++i)
 	{
@@ -46,8 +46,10 @@ void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount
 		FParticle p;
 		p.Position = SpawnLocation;
 		p.Velocity = FVector(x, y) * URandom::GetFloat(100.0f, 200.0f);
+		p.Rotation = URandom::GetFloat(0, 360.0f);
 		p.Life = URandom::GetFloat(2.0f, 3.0f);
 		p.Size = URandom::GetFloat(5.0f, 20.0f);
+		p.texture = ParticleTexture;
 
 		Instance->Particles.push_back(p);
 	}

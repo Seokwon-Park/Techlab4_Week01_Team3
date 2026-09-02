@@ -1,10 +1,10 @@
 #include "AudioClip.h"
 
-UAudioClip::UAudioClip()
+FAudioClip::FAudioClip()
 {
 }
 
-UAudioClip::~UAudioClip()
+FAudioClip::~FAudioClip()
 {
 	if (!FMODSound)
 	{

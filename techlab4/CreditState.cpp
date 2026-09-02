@@ -18,7 +18,7 @@ CreditState::~CreditState()
 	}
 }
 
-void CreditState::Init()
+void CreditState::Init(URenderer& renderer)
 {
 	std::cout << "this is Credit" << std::endl;
 

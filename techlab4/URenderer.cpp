@@ -2,15 +2,36 @@
 #include "Sphere.h"
 #include <d3dcompiler.h>
 
-FVertexSimple quad_vertices[] = {
-	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 0.0f},
-	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 1.0f},
-	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 0.0f },
+//FVertexSimple quad_vertices[] = {
+//	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 0.0f},
+//	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 1.0f},
+//	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 0.0f },
+//
+//	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  1.0f, 0.0f},
+//	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 1.0f },
+//	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 0.0f, 1.0f },
+//};
 
-	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  1.0f, 0.0f},
-	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 1.0f },
-	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 0.0f, 1.0f },
+FVertexSimple quad_vertices[] = {
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 0.0f, 0.0f},
+	{ -0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f , 1.0f, 1.0f},
+	{ -0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,0.0f, 1.0f },
+
+	{ 0.500000f, 0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f ,  0.0f, 0.0f},
+	{ 0.500000f, -0.5000000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f,  1.0f, 0.0f },
+	{ -0.500000f, -0.500000f, 0.000000f, 0.500000f, 1.000000f, 0.500000f, 1.000000f, 1.0f, 1.0f },
 };
+
+float full_quad_vertices[30] = {
+	 1.000000f, 1.00000f, 0.000000f, 1.0f, 0.0f,
+	 -1.000000f, -1.0000000f, 0.000000f,0.0f, 1.0f,
+	 -1.000000f, 1.000000f, 0.000000f, 0.0f, 0.0f,
+
+	 1.000000f, 1.000000f, 0.000000f, 1.0f, 0.0f,
+	 1.000000f, -1.0000000f, 0.000000f, 1.0f, 1.0f ,
+	 -1.000000f, -1.000000f, 0.000000f, 0.0f, 1.0f ,
+};
+
 
 void URenderer::Create(HWND hWindow)
 {
@@ -18,6 +39,7 @@ void URenderer::Create(HWND hWindow)
 	CreateFrameBuffer();
 	CreateRasterizerState();
 	CreateSamplerState();
+	CreateDefaultTexture();
 }
 
 void URenderer::Prepare()
@@ -43,16 +65,33 @@ void URenderer::PrepareShader()
 	if (ProjectionBuffer) DeviceContext->VSSetConstantBuffers(1, 1, &ProjectionBuffer);
 }
 
+void URenderer::PrepareBGShader()
+{
+	DeviceContext->VSSetShader(BGVertexShader, nullptr, 0);
+	DeviceContext->PSSetShader(BGPixelShader, nullptr, 0);
+	DeviceContext->IASetInputLayout(BGInputLayout);
+}
+
 void URenderer::RenderPrimitive(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D)
 {
-	if (tex2D)
-	{
-		DeviceContext->PSSetShaderResources(0, 1, &tex2D->ShaderResourceView);
-		DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
-	}
+	FTexture2D* texture = tex2D != nullptr ? tex2D : DefaultTexture;
+	DeviceContext->PSSetShaderResources(0, 1, &texture->ShaderResourceView);
+	DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
 
 	UINT offset = 0;
 	DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &Stride, &offset);
+	DeviceContext->Draw(numVertices, 0);
+}
+
+void URenderer::RenderBG(ID3D11Buffer* pBuffer, UINT numVertices, FTexture2D* tex2D)
+{
+	FTexture2D* texture = tex2D != nullptr ? tex2D : DefaultTexture;
+	DeviceContext->PSSetShaderResources(0, 1, &texture->ShaderResourceView);
+	DeviceContext->PSSetSamplers(0, 1, &DefaultSamplerState);
+
+	UINT offset = 0;
+	UINT stride = 20;
+	DeviceContext->IASetVertexBuffers(0, 1, &pBuffer, &stride, &offset);
 	DeviceContext->Draw(numVertices, 0);
 }
 
@@ -66,6 +105,18 @@ void URenderer::CreateQuadBuffer()
 {
 	NumVerticesQuad = sizeof(quad_vertices) / sizeof(FVertexSimple);
 	VertexBufferQuad = CreateVertexBuffer(quad_vertices, sizeof(quad_vertices));
+}
+
+void URenderer::CreateBGBuffer()
+{
+	NumVerticesQuad = sizeof(full_quad_vertices) / 20;
+	D3D11_BUFFER_DESC vertexbufferdesc = {};
+	vertexbufferdesc.ByteWidth = 120;
+	vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE;
+	vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	D3D11_SUBRESOURCE_DATA vertexbufferSRD = { full_quad_vertices };
+
+	Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, &VertexBufferBG);
 }
 
 void URenderer::CreateDeviceAndSwapChain(HWND hWindow)
@@ -152,6 +203,7 @@ void URenderer::Release()
 	if (RasterizerState) RasterizerState->Release();
 	if (VertexBufferSphere) VertexBufferSphere->Release();
 	if (VertexBufferQuad) VertexBufferQuad->Release();
+	if (VertexBufferBG) VertexBufferBG->Release();
 	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ReleaseFrameBuffer();
 	ReleaseDeviceAndSwapChain();
@@ -183,6 +235,20 @@ void URenderer::CreateShader()
 	};
 
 	Device->CreateInputLayout(layout, ARRAYSIZE(layout), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &SimpleInputLayout);
+
+	D3DCompileFromFile(L"ShaderBG.hlsl", nullptr, nullptr, "mainVS", "vs_5_0", 0, 0, &vertexshaderCSO, nullptr);
+	Device->CreateVertexShader(vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), nullptr, &BGVertexShader);
+
+	D3DCompileFromFile(L"ShaderBG.hlsl", nullptr, nullptr, "mainPS", "ps_5_0", 0, 0, &pixelshaderCSO, nullptr);
+	Device->CreatePixelShader(pixelshaderCSO->GetBufferPointer(), pixelshaderCSO->GetBufferSize(), nullptr, &BGPixelShader);
+	
+	D3D11_INPUT_ELEMENT_DESC layout2[] =
+	{
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	};
+
+	Device->CreateInputLayout(layout2, ARRAYSIZE(layout2), vertexshaderCSO->GetBufferPointer(), vertexshaderCSO->GetBufferSize(), &BGInputLayout);
 	Stride = sizeof(FVertexSimple);
 
 	vertexshaderCSO->Release();
@@ -192,8 +258,11 @@ void URenderer::CreateShader()
 void URenderer::ReleaseShader()
 {
 	if (SimpleInputLayout) { SimpleInputLayout->Release(); SimpleInputLayout = nullptr; }
+	if (BGInputLayout) { BGInputLayout->Release(); BGInputLayout = nullptr; }
 	if (SimplePixelShader) { SimplePixelShader->Release(); SimplePixelShader = nullptr; }
+	if (BGPixelShader) { BGPixelShader->Release(); BGPixelShader = nullptr; }
 	if (SimpleVertexShader) { SimpleVertexShader->Release(); SimpleVertexShader = nullptr; }
+	if (BGVertexShader) { BGVertexShader->Release(); BGVertexShader = nullptr; }
 }
 
 ID3D11Buffer* URenderer::CreateVertexBuffer(FVertexSimple* vertices, UINT byteWidth)
@@ -277,6 +346,24 @@ void URenderer::UpdateProjection(float OrthographicsSize, float AspectRatio)
 	DeviceContext->Unmap(ProjectionBuffer, 0);
 }
 
+void URenderer::CreateDefaultTexture()
+{
+	FTexture2DData data;
+	data.Width = 1;
+	data.Height = 1;
+	data.Pixels.resize(4);
+	for (int i = 0;i < 3; i++)
+	{
+		data.Pixels[i] = 255;
+	}
+	DefaultTexture = CreateTexture2D(data);
+}
+
+void URenderer::ReleaseDefaultTexture()
+{
+	delete DefaultTexture;
+}
+
 FTexture2D* URenderer::CreateTexture2D(const FTexture2DData& Data)
 {
 	FTexture2D* texture = new FTexture2D();
@@ -286,7 +373,7 @@ FTexture2D* URenderer::CreateTexture2D(const FTexture2DData& Data)
 	textureDesc.Height = Data.Height;
 	textureDesc.MipLevels = 1;
 	textureDesc.ArraySize = 1;
-	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 	textureDesc.SampleDesc.Count = 1;
 	textureDesc.Usage = D3D11_USAGE_DEFAULT;
 	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;

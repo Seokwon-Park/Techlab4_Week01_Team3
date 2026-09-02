@@ -3,6 +3,7 @@
 #include "FontManager.h"
 
 #include <iostream>
+#include "GameManager.h"
 
 GameOverState::GameOverState()
 {
@@ -13,7 +14,7 @@ GameOverState::~GameOverState()
 {
 }
 
-void GameOverState::Init()
+void GameOverState::Init(URenderer& renderer)
 {
 	std::cout << "this is GameOver" << std::endl;
 
@@ -24,6 +25,8 @@ void GameOverState::Init()
 	};
 
 	Widget->Init(GameOverData);
+
+	std::cout << ((GameManager::GetInstance().GetWinnerID() == 1) ? "Player 1 " : "Player 2 ") << " Win!\n";
 }
 
 void GameOverState::Update(float t)

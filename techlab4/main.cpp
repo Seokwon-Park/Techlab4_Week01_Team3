@@ -20,10 +20,9 @@
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
 #include "FTextRenderer.h"
-#include "FGame.h"
-
 #include "GameManager.h"
 #include "FontManager.h"
+#include "Config.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -109,9 +108,6 @@ int main()
 
     RegisterClass(&wc);
 
-    const int width = 1600;
-    const int height = 900;
-
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
         0,
@@ -120,8 +116,8 @@ int main()
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
-        width,
-        height,
+        Config::Window::windowWidth,
+        Config::Window::windowHeight,
         nullptr,
         nullptr,
         hInstance,
@@ -142,13 +138,10 @@ int main()
     renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
+    renderer.CreateBGBuffer();
+    renderer.UpdateProjection(Config::Window::windowHeight, (float)Config::Window::windowWidth / (float)Config::Window::windowHeight);
 
 
-    renderer.UpdateProjection(height, (float)width / (float)height);
-
-
-	/*FTextRenderer textRenderer;
-	textRenderer.Initialize(renderer.GetDevice(), renderer.GetDeviceContext(), (float)width, (float)height);*/
 
     //Font Manager 초기화
     ID3D11Device* TempDevice = renderer.GetDevice();
@@ -162,13 +155,6 @@ int main()
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, width, height);
 
 
-
-    //renderer에서 아래 항목들을 가져와 TextRenderer에 넣어주기.
-    IDXGISwapChain* TempSwapChain = renderer.GetSwapChain();
-    ID3D11Texture2D* TempFrameBuffer = renderer.GetFrameBuffer();
-    ID3D11RenderTargetView* TempFrameBufferRTV = renderer.GetFrameBufferRTV();
-    D3D11_VIEWPORT TempViewportInfo = renderer.GetViewportInfo();
-
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
 
@@ -179,10 +165,8 @@ int main()
     ImGui_ImplWin32_Init((void*)hWnd);
     ImGui_ImplDX11_Init(renderer.Device, renderer.DeviceContext);
 
-    PrimitiveManager ballMng;
-    ballMng.Init(2000);
+    GameManager& gm = GameManager::GetInstance();
 
-    int TargetBallCount = 2;
     bool bIsExit = false;
     bool bEnableGravity = false;
 
@@ -190,55 +174,13 @@ int main()
     const double targetFrameTime = 1000.0 / targetFPS;
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
-
-    FTexture2DData data;
-    data.LoadFromFile("brick.jpg");
-
-    auto result = renderer.CreateTexture2D(data);
-
-    UBar bar;
-    bar.Location = FVector(-700.0f, 0.0f, 0.0f);
-    bar.Texture = result;
-    UBar bar2;
-    bar2.Location = FVector(700.0f, 0.0f, 0.0f);
-
-    PrimitiveManager brickMng;
-    brickMng.Init(500);
-
-    for (int i = 0; i < 4; ++i)
-    {
-        for (int j = 0; j < 5; j++)
-        {
-            float x = -200.0f + j * 100.0f;
-            float y = -300.0f + i * 150.0f;
-            UBrick* brick = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
-            brickMng.Add(brick);
-        }
-    }
-
-    UBall* ball1 = new UBall({ -600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
-    ballMng.Add(ball1);
-    UBall* ball2 = new UBall({ 600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
-    ballMng.Add(ball2);
-
-    //UBrick brick1({ -100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
-    //UBrick brick2({ 100.0f,0.0f,0.0f }, 50.0f, 100.0f, 3);
-    //UBrick brick3({ -100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
-    //UBrick brick4({ 100.0f,150.0f,0.0f }, 50.0f, 100.0f, 3);
-    //UBrick brick5({ -100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
-    //UBrick brick6({ 100.0f,-150.0f,0.0f }, 50.0f, 100.0f, 3);
-
-    APlayer player1;
-    APlayer player2;
-    float Speed = 1000.0f;
-    player1.Setup(&bar, EKeyCode::W, EKeyCode::S, Speed, 0);
-    player2.Setup(&bar2, EKeyCode::Up, EKeyCode::Down, Speed, 0);
+    
 
     URandom::Init();
     UAudioSystem::Init();
     UParticleSystem::Init();
 
-    UParticleSystem::SpawnBurst(FVector(0.0f, 0.0f, 0.0f), 20);
+    gm.Init();
 
     while (bIsExit == false)
     {
@@ -252,160 +194,11 @@ int main()
             if (msg.message == WM_QUIT) bIsExit = true;
         }
         if (bIsExit) break;
-        //////////////////////////////////////////////////////////////////////////////
-        renderer.Prepare();
 
-       /* GameManager::GetInstance().Update(0);
+        float deltaTime = targetFrameTime / 1000.0f;
 
-
-        ImGui_ImplDX11_NewFrame();
-        ImGui_ImplWin32_NewFrame();
-        ImGui::NewFrame();
-
-        ImGui::Render();
-        ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-
-        renderer.SwapBuffer();*/
-
-        //////////////////////////////////////////////////////////////////////////////////
-
-        int currentCount = ballMng.Size;
-        
-
-        //// 볼 추가 및 제거
-        //while (currentCount < TargetBallCount)
-        //{
-        //    ballMng.Add(new UBall());
-        //    currentCount++;
-        //}
-
-        //while (currentCount > TargetBallCount && currentCount > 0)
-        //{
-        //    int removeIndex = rand() % currentCount;
-        //    delete ballMng.Data[removeIndex];
-        //    ballMng.RemovePrimitive(removeIndex);
-        //    currentCount--;
-        //}
-
-        // 중력 업데이트
-        FVector gravity(0.0f, -0.001f, 0.0f);
-
-        for (int i = 0; i < ballMng.Size; ++i)
-        {
-            UBall* ball = (UBall*)ballMng.Data[i];
-            if (bEnableGravity) ball->ApplyVelocity(gravity);
-            ball->UpdatePrimitive(0.0f);
-        }
-
-        player1.Update(targetFrameTime / 1000.0f);
-        player2.Update(targetFrameTime / 1000.0f);
-
-        UParticleSystem::Update(targetFrameTime / 1000.0f);
-
-        //    // 충돌 업데이트
-        /*for (int i = 0; i < ballMng.Size; ++i)
-        {
-            for (int j = i + 1; j < ballMng.Size; ++j)
-            {
-                ballMng.Data[i]->HandleCollision(ballMng.Data[j]);
-            }
-        }
-
-        for (int i = 0; i < brickMng.Size; ++i)
-        {
-            ballMng.Data[0]->HandleCollision(brickMng.Data[i]);
-            ballMng.Data[1]->HandleCollision(brickMng.Data[i]);
-        }
-
-        ballMng.Data[0]->HandleCollision(&bar);
-        ballMng.Data[0]->HandleCollision(&bar2);
-        ballMng.Data[1]->HandleCollision(&bar);
-        ballMng.Data[1]->HandleCollision(&bar2);*/
-
-        for (int i = 0; i < brickMng.Size; ++i)
-        {
-            if (dynamic_cast<UBrick*>(brickMng.Data[i])->BrickLife <= 0)
-            {
-                delete brickMng.Data[i];
-                brickMng.RemovePrimitive(i);
-                i--;
-            }
-        }
-
-        //ballMng.Data[0]->HandleCollision(&brick1);
-        //ballMng.Data[0]->HandleCollision(&brick2);
-        //ballMng.Data[0]->HandleCollision(&brick3);
-        //ballMng.Data[0]->HandleCollision(&brick4);
-        //ballMng.Data[0]->HandleCollision(&brick5);
-        //ballMng.Data[0]->HandleCollision(&brick6);
-
-        //// 분할 및 소멸
-        //if (UBall::bEnableSplit)
-        //{
-        //    int processCount = ballMng.Size;
-
-        //    for (int i = 0; i < processCount; ++i)
-        //    {
-        //        UBall* ball = (UBall*)ballMng.Data[i];
-        //        if (!ball) continue;
-
-        //        if (ball->HitCount >= 10)
-        //        {
-        //            float newRadius = ball->Radius * 0.5f;
-
-        //            if (newRadius < 0.03f)
-        //            {
-        //                delete ball;
-        //                ballMng.RemovePrimitive(i);
-        //                i--;
-        //                processCount--;
-        //            }
-        //            else
-        //            {
-        //                ball->Radius = newRadius;
-        //                ball->Mass = newRadius;
-        //                ball->HitCount = 0;
-
-        //                FVector newLocation = ball->Location + FVector(newRadius * 2.1f, 0, 0);
-        //                FVector newVelocity = ball->Velocity * -1.0f;
-        //                ballMng.Add(new UBall(newLocation, newVelocity, newRadius));
-        //            }
-        //        }
-        //    }
-        //    TargetBallCount = ballMng.Size;
-        //}
-
-        //게임 매니저 업데이트
-        //Update(t)의 델타 타임은 임시로 0이라고 함.
-        GameManager::GetInstance().Update(0);
-        GameManager::GetInstance().Render();
-
-
-        // 렌더링
-        //renderer.Prepare();
-        //renderer.PrepareShader();
-
-        //bar.RenderPrimitive(renderer);
-        //bar2.RenderPrimitive(renderer);
-
-        //UParticleSystem::Render(renderer);
-
-        //for (int i = 0; i < brickMng.Size; ++i)
-        //{
-        //    brickMng.Data[i]->RenderPrimitive(renderer);
-        //}
-
-        ////brick1.RenderPrimitive(renderer);
-        ////brick2.RenderPrimitive(renderer);
-        ////brick3.RenderPrimitive(renderer);
-        ////brick4.RenderPrimitive(renderer);
-        ////brick5.RenderPrimitive(renderer);
-        ////brick6.RenderPrimitive(renderer);
-
-        //for (int i = 0; i < ballMng.Size; ++i)
-        //{
-        //    ballMng.Data[i]->RenderPrimitive(renderer);
-        //}
+        gm.Update(deltaTime);
+        gm.Render(renderer);
 
         // ImGui 설정
         ImGui_ImplDX11_NewFrame();
@@ -413,12 +206,6 @@ int main()
         ImGui::NewFrame();
 
         ImGui::Begin("Control Pannel");
-        ImGui::Text("Total Balls: %d", ballMng.Size);
-
-        if (ImGui::InputInt("Number of Balls", &TargetBallCount))
-        {
-            if (TargetBallCount < 0) TargetBallCount = 0;
-        }
 
         ImGui::Separator();
         ImGui::Separator();
@@ -443,15 +230,14 @@ int main()
     }
     UAudioSystem::Shutdown();
 
-    delete result;
-
     // 종료 정리
-    ballMng.Release();
+    //ballMng.Release();
 
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
+    renderer.ReleaseDefaultTexture();
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();

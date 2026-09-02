@@ -1,36 +1,68 @@
 #pragma once
 
+#include <vector>
 #include "Bar.h"
 #include "KeyCode.h"
+
+#include "URenderer.h"
+#include "UBall.h"
+
+struct PlayerSettings
+{
+	EKeyCode UpKey;
+	EKeyCode DownKey;
+	EKeyCode LaunchKey;
+	float Speed;
+	FVector StartLoc;
+	int PlayerID;
+	int HP;
+};
 
 class APlayer
 {
 public:
-	APlayer() = default;
-	~APlayer() =default;
+	APlayer();
+	~APlayer();
 
-	inline void Setup(UBar* InBar, EKeyCode InKey1, EKeyCode InKey2, float InSpeed, int InPlayerID, int InHP = 0)
+	inline void Init(const PlayerSettings& InSettings)
 	{
-		Bar = InBar;
-		Key1 = InKey1;
-		Key2 = InKey2;
-		Speed = InSpeed;
-		PlayerID = InPlayerID;
-		HP = InHP;
+		UpKey = InSettings.UpKey;
+		DownKey = InSettings.DownKey;
+		LaunchKey = InSettings.LaunchKey;
+		Speed = InSettings.Speed;
+		PlayerID = InSettings.PlayerID;
+		HP = InSettings.HP;
+		bar->Location = InSettings.StartLoc;
 	}
-	inline void SetPrimitive(UBar* InBar) { Bar = InBar; };
-	inline void SetKey1(EKeyCode InKey) { Key1 = InKey; };
-	inline void SetKey2(EKeyCode InKey) { Key2 = InKey; };
+	inline void SetPrimitive(UBar* InBar) { bar = InBar; };
+	inline void SetUpKey(EKeyCode InKey) { UpKey = InKey; };
+	inline void SetDownKey(EKeyCode InKey) { DownKey = InKey; };
 	inline void SetSpeed(int InSpeed) { Speed = InSpeed; };
 	inline void SetPlayerID(int InPlayerID) { PlayerID = InPlayerID; };
+	inline void DoDamage(int Damage) { HP -= Damage; };
 	inline int GetPlayerID() const { return PlayerID; };
+	inline int GetHP() const { return HP; };
+	inline void SetBarSpeed(float barSpeed) { Speed = barSpeed; };
+
+	inline UPrimitive* GetPrimitive() const { return bar; }
+
+	inline FVector GetActorLocation() const { return bar->Location; }
+
+	void Render(URenderer Renderer) { bar->RenderPrimitive(Renderer); }
 	void Update(float dt);
 
+	void ResetBall(UBall* Ball);
+
 private:
-	UBar* Bar;
-	EKeyCode Key1 = EKeyCode::A;
-	EKeyCode Key2 = EKeyCode::D;
+	UBar* bar;
+
+	std::vector<UBall*> OwnBalls;
+
+	EKeyCode UpKey = EKeyCode::A;
+	EKeyCode DownKey = EKeyCode::D;
+	EKeyCode LaunchKey = EKeyCode::Space;
 	float Speed = 0.1f;
 	int PlayerID = 0;
 	int HP = 0;
+
 };

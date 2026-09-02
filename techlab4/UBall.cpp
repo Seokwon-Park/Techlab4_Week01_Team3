@@ -2,6 +2,10 @@
 #include "URenderer.h"
 #include "Bar.h"
 #include "UBrick.h"
+#include "Player.h"
+#include "Config.h"
+
+#include "AudioSystem.h"
 
 #include <iostream>
 
@@ -11,7 +15,7 @@ bool UBall::bEnableSplit = false;
 
 UBall::UBall()
 {
-    Radius = 40.0f;
+    Radius = Config::Ball::ballRadius;
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
     float range = 0.8f;
@@ -37,13 +41,12 @@ UBall::UBall()
 
 UBall::UBall(const FVector& inLocation, const FVector& inVelocity)
 {
-    Radius = 40.0f;
+    Radius = Config::Ball::ballRadius;
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
-    float range = 0.8f;
 	Location = inLocation;
 
-    float speed = 10.0f;
+    float speed = Config::Ball::ballSpeed;
     Velocity.x = inVelocity.x * speed;
     Velocity.y = inVelocity.y * speed;
     Velocity.z = 0.0f;
@@ -69,7 +72,8 @@ UBall::~UBall()
 
 void UBall::UpdatePrimitive(float t)
 {
-    Location = Location + Velocity;
+    if (State == EBallState::Wait) return;
+    Location = Location + Velocity * t;
 
     if (bEnableRotation)
     {
@@ -78,16 +82,16 @@ void UBall::UpdatePrimitive(float t)
 
     float restitution = 1.0f;
 
-    if (Location.x < leftBorder + Radius)
-    {
-        Location.x = leftBorder + Radius;
-        Velocity.x *= -restitution;
-    }
-    else if (Location.x > rightBorder - Radius)
-    {
-        Location.x = rightBorder - Radius;
-        Velocity.x *= -restitution;
-    }
+    //if (Location.x < leftBorder + Radius)
+    //{
+    //    Location.x = leftBorder + Radius;
+    //    Velocity.x *= -restitution;
+    //}
+    //else if (Location.x > rightBorder - Radius)
+    //{
+    //    Location.x = rightBorder - Radius;
+    //    Velocity.x *= -restitution;
+    //}
 
     if (Location.y > topBorder - Radius)
     {
@@ -104,11 +108,12 @@ void UBall::UpdatePrimitive(float t)
 void UBall::RenderPrimitive(URenderer& renderer)
 {
     renderer.UpdateConstant(Location, Rotation, Scale);
-    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, nullptr);
+    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, Texture);
 }
 
 bool UBall::HandleCollision(UPrimitive* other)
 {
+    if (State == EBallState::Wait) return false;
     if (UBall* otherBall = dynamic_cast<UBall*>(other))
     { 
         return (HandleCollisionWithBall(otherBall));
@@ -126,6 +131,7 @@ bool UBall::HandleCollision(UPrimitive* other)
 
 bool UBall::HandleCollisionWithBall(UBall* otherBall)
 {
+    if (otherBall->State == EBallState::Wait) return false;
     FVector delta = Location - otherBall->Location;
     float distSqr = LengthSqr(delta);
     float sumRadius = Radius + otherBall->Radius;
@@ -172,7 +178,7 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
     float distSqr = LengthSqr(delta);
     if (distSqr <= Radius * Radius)
     {
-        std::cout << "Ball collided with bar!" << std::endl;
+        //std::cout << "Ball collided with bar!" << std::endl;
         float dist = sqrtf(distSqr);
 		if (dist < 0.0001f) return false;
         FVector normal = delta / dist;
@@ -185,7 +191,10 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
             float e = 1.0f;
             Velocity = Velocity - normal * (1.0f + e) * velAlongNormal;
         }
+        SetBallOwner(bar->Owner);
         bar->HandleCollision(this);
+
+        UAudioSystem::PlaySFX("BarBall");
         return true;
     }
     else
@@ -200,7 +209,7 @@ bool UBall::HandleCollisionWithBrick(UBrick* brick)
 	float distSqr = LengthSqr(delta);
     if (distSqr <= Radius * Radius)
     {
-		std::cout << "Ball collided with Brick!"<<brick->BrickLife << std::endl;
+		//std::cout << "Ball collided with Brick!"<<brick->BrickLife << std::endl;
 		float dist = sqrtf(distSqr);
         if (dist < 0.0001f) return false;
 		FVector normal = delta / dist;
@@ -214,6 +223,8 @@ bool UBall::HandleCollisionWithBrick(UBrick* brick)
             Velocity = Velocity - normal * (1.0f + e) * velAlongNormal;
         }
 		brick->HandleCollision(this);
+
+        UAudioSystem::PlaySFX("BallBrick");
         return true;
     }
     else

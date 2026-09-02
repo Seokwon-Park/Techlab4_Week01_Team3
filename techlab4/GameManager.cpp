@@ -1,4 +1,5 @@
 ﻿#include "GameManager.h"
+#include "URenderer.h"
 #include "IGameState.h"
 #include "MainMenuState.h"
 #include "PlayState.h"
@@ -13,11 +14,19 @@
 
 #include "URenderer.h"
 
+
 void GameManager::SetObjRenderer(URenderer* renderer)
 {
 	if (renderer == nullptr) return;
 
 	ObjRenderer = renderer;
+}
+
+void GameManager::LoadTexture(const char* Name, const char* FileName)
+{
+	FTexture2DData data;
+	data.LoadFromFile(FileName);
+	Textures[Name] = ObjRenderer->CreateTexture2D(data);
 }
 
 GameManager::GameManager()
@@ -31,10 +40,58 @@ GameManager::GameManager()
 
 GameManager::~GameManager()
 {
+	for (auto& [Name, Texture] : Textures)
+	{
+		delete Texture;
+	}
+	Textures.clear();
+
 	if (CurrentState != nullptr)
 	{
 		delete CurrentState;
 	}
+}
+
+void GameManager::Init()
+{
+	const char* BrickColors[] =
+	{
+		"Brown",
+		"Blue",
+		"Cyan",
+		"Gray",
+		"Green",
+		"Lime",
+		"Orange",
+		"Purple",
+		"Red",
+		"Yellow"
+	};
+
+	for (const char* Color : BrickColors)
+	{
+		std::string Normal = "brick_" + std::string(Color) + "_normal";
+		std::string Cracked = "brick_" + std::string(Color) + "_cracked";
+
+		LoadTexture(std::string(Color).c_str(), ("Image/" + Normal + ".png").c_str());
+		LoadTexture(("Cracked" + std::string(Color)).c_str(), ("Image/" + Cracked + ".png").c_str());
+	}
+
+	LoadTexture("BG", "Image/BG.jpg");
+	LoadTexture("Title", "Image/Title.jpeg");
+
+	
+	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
+	Sounds["Title"] = UAudioSystem::CreateAudioClip("Audio/Title.mp3", "Title");
+	Sounds["BallBrick"] = UAudioSystem::CreateAudioClip("Audio/BallBrick.wav", "BallBrick");
+	Sounds["BallDead"] = UAudioSystem::CreateAudioClip("Audio/BallDead.wav", "BallDead");
+	Sounds["BarBall"] = UAudioSystem::CreateAudioClip("Audio/BarBall.wav", "BarBall");
+	Sounds["KingDead"] = UAudioSystem::CreateAudioClip("Audio/KingDead.wav", "KingDead");
+	Sounds["PlayerDamage"] = UAudioSystem::CreateAudioClip("Audio/PlayerDamage.wav", "PlayerDamage");
+
+	//처음 시작하면 메인 메뉴
+	CurrentState = new MainMenuState();
+	CurrentState->Init(*ObjRenderer);
 }
 
 void GameManager::Update(float t)
@@ -62,30 +119,43 @@ void GameManager::Update(float t)
 	{
 		ChangeState(EGameState::Credit);
 	}
-	
 
 	//현재 스테이트를 업데이트한다.
 	CurrentState->Update(t);
 
+	UParticleSystem::Update(t);
+	UAudioSystem::Update();
+
 }
 
-void GameManager::Render()
+void GameManager::Render(URenderer& renderer)
 {
 	if (!CurrentState) return;
 
-	CurrentState->Render(*ObjRenderer);
+	renderer.Prepare();
+
+	renderer.PrepareBGShader();
+
+	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GetTexture("BG"));
+
+	renderer.PrepareShader();
+
+	UParticleSystem::Render(renderer);
+
+	CurrentState->Render(renderer);
 }
 
 void GameManager::ChangeState(EGameState NewState)
 {
 	//기존 스테이트에 Exit 호출로 불필요한 객체들은 제거한다.
 	//새로운 스테이트를 할당하고 Init으로 초기화한다.
-
+	
 	if (CurrentState && CurrentState->GetStateType() != NewState)
 	{
 		printf("Current State is %s, New State is %s\n", ToString(CurrentState->GetStateType()), ToString(NewState));
 		//존재한다면 Exit 호출
 		CurrentState->Exit();
+		UAudioSystem::StopBGM();
 
 		//Current State 제거
 		delete CurrentState;
@@ -114,15 +184,17 @@ void GameManager::ChangeState(EGameState NewState)
 		assert(CurrentState != nullptr && "Change State 생성 실패");
 
 		//새로운 State 초기화
-		CurrentState->Init();
+		CurrentState->Init(*ObjRenderer);
+		std::cout << "state 전환 완료" << std::endl;
 	}
 
 	
 }
 
-void GameManager::MakeGameOver()
+void GameManager::MakeGameOver(int InWinnerID)
 {
 	//누가 이겼는지 표시 필요함.
+	WinnerID = InWinnerID;
 
 	ChangeState(EGameState::GameOver);
 }

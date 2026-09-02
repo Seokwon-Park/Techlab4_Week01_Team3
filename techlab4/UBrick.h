@@ -3,6 +3,8 @@
 #include "UPrimitive.h"
 #include <cstdlib>
 #include <cmath>
+
+class APlayer;
 class UBrick : public UPrimitive
 {
 public:
@@ -12,6 +14,8 @@ public:
     FVector Scale;
     float Width;
     float Height;
+
+    APlayer* LastHitPlayer;
 
     int BrickLife;
     int Type;
@@ -29,4 +33,8 @@ public:
     void RenderPrimitive(URenderer& renderer) override;
     bool HandleCollision(UPrimitive* other) override;
     void ApplyVelocity(const FVector& v) override;
+
+    void SetCracked(FTexture2D* Texture) { Cracked = Texture; }
+private:
+    FTexture2D* Cracked;
 };

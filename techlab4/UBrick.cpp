@@ -1,6 +1,9 @@
 #include "UBrick.h"
 #include "UBall.h"
 #include "URenderer.h"
+#include "ParticleSystem.h"
+
+#include <iostream>
 
 
 UBrick::UBrick()
@@ -32,6 +35,14 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 	// TODO: Type에 따라 BrickLife 설정
 	BrickLife = Type;
 
+	if (Type == 5)
+	{
+		Width *= 2;
+		Height *= 2;
+		Location.x += width / 2.0f;
+		Location.y += height / 2.0f;
+	}
+
 	Rotation = FVector(0, 0, 0);
 	Scale = FVector(Width, Height, 1.0f);
 
@@ -47,6 +58,7 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 
 UBrick::~UBrick()
 {
+	UParticleSystem::SpawnBurst(Location, 15, Texture);
 }
 
 void UBrick::UpdatePrimitive(float t)
@@ -56,7 +68,10 @@ void UBrick::UpdatePrimitive(float t)
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
 	renderer.UpdateConstant(Location, Rotation, Scale);
-	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
+	if (BrickLife <= 1)
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Cracked);
+	else
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
 }
 
 bool UBrick::HandleCollision(UPrimitive* other)
@@ -64,11 +79,13 @@ bool UBrick::HandleCollision(UPrimitive* other)
 	// TODO : Ball-Brick 충돌 처리 구현
 	UBall* otherBall = dynamic_cast<UBall*>(other);
 	if (!otherBall) return false;
-	BrickLife--;
+	LastHitPlayer = otherBall->GetBallOwner();
+	BrickLife -= 1;
+	std::cout << "Block Life: " << BrickLife << '\n';
 	return true;
 }
 
-void UBrick::ApplyVelocity(const FVector& v)
+void UBrick::ApplyVelocity(const FVector & v)
 {
 	velocity = v;
 }

@@ -17,6 +17,8 @@ struct FParticle
 
     float Life;
     float MaxLife;
+
+    FTexture2D* texture = nullptr;
 };
 class UParticleSystem
 {
@@ -24,13 +26,13 @@ public:
     UParticleSystem(const UParticleSystem&) = delete;
     UParticleSystem& operator=(const UParticleSystem&) = delete;
 
-    static bool Init(int InMaxChannels = 512, unsigned int InFlagBits = 0);
+    static bool Init();
     static void Shutdown();
 
     static void Update(float deltaTime);
     static void Render(URenderer& renderer);
 
-	static void SpawnBurst(const FVector& SpawnLocation, int ParticleCount);
+    static void SpawnBurst(const FVector& SpawnLocation, int ParticleCount, FTexture2D* ParticleTexture);
 
 private:
     UParticleSystem() = default;

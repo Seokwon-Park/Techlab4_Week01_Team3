@@ -15,7 +15,7 @@ public:
 	virtual ~MainMenuState();
 
 	//시작 초기화
-	void Init()override;
+	void Init(URenderer& renderer)override;
 	//이동, 충동 등 업데이트
 	void Update(float t)override;
 	//버퍼 업데이트, 드로우 콜 등 렌더
