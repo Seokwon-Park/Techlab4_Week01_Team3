@@ -24,16 +24,16 @@ public:
 	static void Shutdown();
 	static void Update();
 
-	static void PlaySFX(const UAudioClip* SFXClip, bool bLoop = false, int LoopCount = 0);
+	static void PlaySFX(const FAudioClip* SFXClip, bool bLoop = false, int LoopCount = 0);
 	static void PlaySFX(const std::string_view SFXName, bool bLoop = false, int LoopCount = 0);
-	static void PlayBGM(const UAudioClip* BGMClip);
+	static void PlayBGM(const FAudioClip* BGMClip);
 	static void PlayBGM(const std::string_view BGMName);
 	static void StopBGM();
 
 	static void SetBGMVolume(float Volume);
 	static void SetSFXVolume(float Volume);
 
-	static UAudioClip* CreateAudioClip(const std::string_view& FilePath, const std::string_view& Name);
+	static FAudioClip* CreateAudioClip(const std::string_view& FilePath, const std::string_view& Name);
 private:
 	UAudioSystem() = default;
 
@@ -43,5 +43,5 @@ private:
 	FMOD::Channel* BGMChannel = nullptr;
 	FMOD::ChannelGroup* SFXGroup = nullptr;
 
-	std::unordered_map<std::string, std::unique_ptr<UAudioClip>> AudioClips;
+	std::unordered_map<std::string, std::unique_ptr<FAudioClip>> AudioClips;
 };

@@ -14,17 +14,18 @@ namespace Config
 	}
 	namespace Ball
 	{
-		const float ballRadius = 20.0f;
-		const float ballSpeed = 4.0f;
+		const float ballRadius = 10.0f;
+		const float ballSpeed = 500.0f;
 	}
 	namespace Bar
 	{
-		const float barWidth = 30.0f;
-		const float barHeight = 150.0f;
+		const float barWidth = 20.0f;
+		const float barHeight = 180.0f;
+		const float barSpeed = 3000.0f;
 	}
 	namespace Player
 	{
-		const int playerLife = 20;
+		const int playerLife = 2;
 
 	}
 }

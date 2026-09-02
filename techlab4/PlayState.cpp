@@ -2,6 +2,7 @@
 #include"Input.h"
 
 #include <iostream>
+#include "AudioSystem.h"
 
 PlayState::PlayState()
 {
@@ -15,13 +16,37 @@ void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
 
+	UAudioSystem::PlayBGM(GameManager::GetAudioClip("BGM"));
+	UAudioSystem::SetBGMVolume(0.1f);
+
+	std::vector<std::string> BrickColors =
+	{
+		"Cyan",
+		"Yellow",
+		"Brown",
+		"Lime",
+		"Orange",
+		"Red",
+	};
+
+	Colors.resize(BrickColors.size());
+	for (int i = 0; i < BrickColors.size(); i++)
+	{
+		Colors[i] = GameManager::GetTexture(BrickColors[i].c_str());
+	}
+
+
+	CrackedColors.resize(BrickColors.size());
+	for (int i = 0; i < BrickColors.size(); i++)
+	{
+		CrackedColors[i] = GameManager::GetTexture(("Cracked" + BrickColors[i]).c_str());
+	}
 
 	Manager.Init(1000);
 
 	bool blsExit = false;
 	bool bEnableGravity = false;
 	brickMap.LoadMap("map1.txt");
-	playerSpeed = 1000.0f;
 
 	Players.resize(2);
 	Players[0] = new APlayer();
@@ -30,7 +55,7 @@ void PlayState::Init(URenderer& renderer)
 	Setting.UpKey = EKeyCode::W;
 	Setting.DownKey = EKeyCode::S;
 	Setting.LaunchKey = EKeyCode::V;
-	Setting.Speed = playerSpeed;
+	Setting.Speed = Config::Bar::barSpeed;
 	Setting.StartLoc = FVector(-700.0f, 0.0f, 0.0f);
 	Setting.PlayerID = 1;
 	Setting.HP = Config::Player::playerLife;
@@ -39,7 +64,7 @@ void PlayState::Init(URenderer& renderer)
 	Setting.UpKey = EKeyCode::Up;
 	Setting.DownKey = EKeyCode::Down;
 	Setting.LaunchKey = EKeyCode::Slash;
-	Setting.Speed = playerSpeed;
+	Setting.Speed = Config::Bar::barSpeed;
 	Setting.StartLoc = FVector(700.0f, 0.0f, 0.0f);
 	Setting.PlayerID = -1;
 	Setting.HP = Config::Player::playerLife;
@@ -65,8 +90,9 @@ void PlayState::Init(URenderer& renderer)
 		for (int j = 0; j < Life[i].size(); j++)
 		{
 			Life[i][j] = new ULife();
-			Life[i][j]->Location = Players[i]->GetActorLocation() - FVector(30.0f, 0.0f, 0.0f) * Players[i]->GetPlayerID() + FVector(0.0f, 40.0f * j, 0.0f);
-			Life[i][j]->Scale = FVector(10.0f, 10.0f, 1.0f);
+			Life[i][j]->Location = FVector(780.0f, 0.0f, 0.0f) * -Players[i]->GetPlayerID() +
+				FVector(Config::Ball::ballRadius * 2 * j * Players[i]->GetPlayerID(), 420.0f, 0.0f);
+			Life[i][j]->Scale = FVector(Config::Ball::ballRadius, Config::Ball::ballRadius, Config::Ball::ballRadius);
 			Manager.Add(Life[i][j]);
 		}
 	}
@@ -90,8 +116,8 @@ void PlayState::Init(URenderer& renderer)
 			UBrick* brick = brickMap.GetBrick(brickMapRow, brickMapCol);
 			if (brick)
 			{
-				brick->SetTexture(GameManager::GetTexture("brick_red_normal"));
-				brick->SetCracked(GameManager::GetTexture("brick_red_cracked"));
+				brick->SetTexture(Colors[brick->Type % Colors.size()]);
+				brick->SetCracked(CrackedColors[brick->Type % CrackedColors.size()]);
 				Manager.Add(brick);
 			}
 		}
@@ -100,15 +126,25 @@ void PlayState::Init(URenderer& renderer)
 
 void PlayState::Update(float t)
 {
-	if (FInput::IsKeyPressed(EKeyCode::Num0))
-	{
-		GameOver();
-		return;
-	}
+	const int SubSteps = 4;
+	const float SubDeltaTime = t / static_cast<float>(SubSteps);
 
-	for (int i = 0; i < Manager.Size; ++i)
+	for (int Step = 0; Step < SubSteps; ++Step)
 	{
-		Manager.Data[i]->UpdatePrimitive(t);
+		// 1. 이동 (서브스텝 단위로 조금씩)
+		for (int i = 0; i < Manager.Size; ++i)
+		{
+			Manager.Data[i]->UpdatePrimitive(SubDeltaTime);
+		}
+
+		// 2. 충돌 (매 서브스텝마다)
+		for (int i = 0; i < Manager.Size; ++i)
+		{
+			for (int j = i + 1; j < Manager.Size; ++j)
+			{
+				Manager.Data[i]->HandleCollision(Manager.Data[j]);
+			}
+		}
 	}
 
 	for (APlayer* player : Players)
@@ -116,19 +152,11 @@ void PlayState::Update(float t)
 		if (player->GetHP() <= 0)
 		{
 			GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
+			UAudioSystem::PlaySFX("PlayerDamage");
 			return;
 		}
 		player->Update(t);
-		
-	}
 
-	// 충돌 업데이트
-	for (int i = 0; i < Manager.Size; ++i)
-	{
-		for (int j = i + 1; j < Manager.Size; ++j)
-		{
-			Manager.Data[i]->HandleCollision(Manager.Data[j]);
-		}
 	}
 
 	for (int i = 0; i < brickMap.height; i++)
@@ -170,6 +198,7 @@ void PlayState::Update(float t)
 			delete Life[0].back();
 			Life[0].pop_back();
 			Players[0]->ResetBall(Ball);
+			UAudioSystem::PlaySFX("BallDead");
 		}
 		else if (Ball->Location.x + Ball->Radius > 800.0f)
 		{
@@ -178,6 +207,7 @@ void PlayState::Update(float t)
 			delete Life[1].back();
 			Life[1].pop_back();
 			Players[1]->ResetBall(Ball);
+			UAudioSystem::PlaySFX("BallDead");
 		}
 	}
 }
@@ -198,6 +228,7 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
+	UAudioSystem::StopBGM();
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{

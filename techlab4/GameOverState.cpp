@@ -12,7 +12,7 @@ GameOverState::~GameOverState()
 void GameOverState::Init(URenderer& renderer)
 {
 	std::cout << "this is GameOver" << std::endl;
-	std::cout << ((GameManager::GetInstance().GetWinnerID() == 1) ? "Player1" : "Player2") << "Win!\n";
+	std::cout << ((GameManager::GetInstance().GetWinnerID() == 1) ? "Player 1 " : "Player 2 ") << " Win!\n";
 }
 
 void GameOverState::Update(float t)

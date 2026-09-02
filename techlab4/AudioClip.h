@@ -5,11 +5,11 @@
 
 class UAudioSystem;
 
-class UAudioClip
+class FAudioClip
 {
 public:
-	UAudioClip();
-	~UAudioClip();
+	FAudioClip();
+	~FAudioClip();
 
 	friend class UAudioSystem;
 private:

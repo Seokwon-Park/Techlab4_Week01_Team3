@@ -51,16 +51,16 @@ void GameManager::Init()
 {
 	const char* BrickColors[] =
 	{
-		"blue",
-		"brown",
-		"cyan",
-		"gray",
-		"green",
-		"lime",
-		"orange",
-		"purple",
-		"red",
-		"yellow"
+		"Brown",
+		"Blue",
+		"Cyan",
+		"Gray",
+		"Green",
+		"Lime",
+		"Orange",
+		"Purple",
+		"Red",
+		"Yellow"
 	};
 
 	for (const char* Color : BrickColors)
@@ -68,11 +68,19 @@ void GameManager::Init()
 		std::string Normal = "brick_" + std::string(Color) + "_normal";
 		std::string Cracked = "brick_" + std::string(Color) + "_cracked";
 
-		LoadTexture(Normal.c_str(), ("Image/" + Normal + ".png").c_str());
-		LoadTexture(Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
+		LoadTexture(std::string(Color).c_str(), ("Image/" + Normal + ".png").c_str());
+		LoadTexture(("Cracked" + std::string(Color)).c_str(), ("Image/" + Cracked + ".png").c_str());
 	}
 
 	LoadTexture("BG", "Image/BG.jpg");
+
+	
+	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
+	Sounds["BallBrick"] = UAudioSystem::CreateAudioClip("Audio/BallBrick.wav", "BallBrick");
+	Sounds["BallDead"] = UAudioSystem::CreateAudioClip("Audio/BallDead.wav", "BallDead");
+	Sounds["BarBall"] = UAudioSystem::CreateAudioClip("Audio/BarBall.wav", "BarBall");
+	Sounds["KingDead"] = UAudioSystem::CreateAudioClip("Audio/KingDead.wav", "KingDead");
+	Sounds["PlayerDamage"] = UAudioSystem::CreateAudioClip("Audio/PlayerDamage.wav", "PlayerDamage");
 
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();

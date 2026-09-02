@@ -54,5 +54,8 @@ private:
 
 	bool bIsStateChanged = false;
 	EGameState NextState;
+
+	std::vector<FTexture2D*> Colors;
+	std::vector<FTexture2D*> CrackedColors;
 };
 
