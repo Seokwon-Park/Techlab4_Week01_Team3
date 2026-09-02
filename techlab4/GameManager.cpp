@@ -12,11 +12,20 @@
 #include "Input.h"
 #include "KeyCode.h"
 
+#include "URenderer.h"
+
+void GameManager::SetObjRenderer(URenderer* renderer)
+{
+	if (renderer == nullptr) return;
+
+	ObjRenderer = renderer;
+}
+
 GameManager::GameManager()
 {
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
-	CurrentState->Init();
+	CurrentState->Init(*ObjRenderer);
 
 	//렌더러 생성 여기서??
 }
@@ -33,7 +42,11 @@ void GameManager::Update(float t)
 {
 	if (!CurrentState) return;
 
-	
+	//테스트를 위한 임시 키
+	//1 : MainMenu State로 전환
+	//2 : Play State로 전환
+	//3 : GameOver State로 전환
+	//4 : Credit State로 전환
 	if (FInput::IsKeyDown(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);
@@ -102,7 +115,7 @@ void GameManager::ChangeState(EGameState NewState)
 		assert(CurrentState != nullptr && "Change State 생성 실패");
 
 		//새로운 State 초기화
-		CurrentState->Init();
+		CurrentState->Init(*ObjRenderer);
 		std::cout << "state 전환 완료" << std::endl;
 	}
 

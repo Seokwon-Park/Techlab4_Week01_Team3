@@ -32,7 +32,7 @@ void UParticleSystem::Render(URenderer& renderer)
 	for (auto& p : Instance->Particles)
 	{
 		renderer.UpdateConstant(p.Position, FVector(), FVector(p.Size, p.Size, p.Size));
-		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad);
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, nullptr);
 	}
 }
 

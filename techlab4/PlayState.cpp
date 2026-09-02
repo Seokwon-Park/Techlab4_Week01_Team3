@@ -11,9 +11,14 @@ PlayState::PlayState()
 PlayState::~PlayState()
 {}
 
-void PlayState::Init()
+void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
+
+	FTexture2DData data;
+	data.LoadFromFile("brick.jpg");
+
+	auto result = renderer.CreateTexture2D(data);
 	ballMng.Init(10);
 	brickMng.Init(500);
 	int TargetBallCount = 2;
@@ -22,8 +27,11 @@ void PlayState::Init()
 	playerSpeed = 1000.0f;
 	player1.Setup(EKeyCode::W, EKeyCode::S, playerSpeed, 0);
 	player1.bar->Location = FVector(-700.0f, 0.0f, 0.0f);
+	player1.bar->Texture = result;
 	player2.Setup(EKeyCode::Up, EKeyCode::Down, playerSpeed, 1);
 	player2.bar->Location = FVector(700.0f, 0.0f, 0.0f);
+	player2.bar->Texture = result;
+
 	ballMng.Add(new UBall({ -600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f }));
 	ballMng.Add(new UBall({ 600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f }));
 

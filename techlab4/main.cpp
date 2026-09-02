@@ -21,6 +21,8 @@
 #include "ParticleSystem.h"
 #include "GameManager.h"
 
+#include "GameManager.h"
+
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -140,6 +142,9 @@ int main()
     renderer.CreateQuadBuffer();
     renderer.UpdateProjection(height, (float)width / (float)height);
 
+    //게임 매니저에 렌더러 넘겨주기.
+    GameManager::GetInstance().SetObjRenderer(&renderer);
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -156,13 +161,16 @@ int main()
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
 
+    FTexture2DData data;
+    data.LoadFromFile("brick.jpg");
+
+    auto result = renderer.CreateTexture2D(data);
 
 
     URandom::Init();
     UAudioSystem::Init();
     UParticleSystem::Init();
 
-    UParticleSystem::SpawnBurst(FVector(0.0f, 0.0f, 0.0f), 20);
 
     while (bIsExit == false)
     {
@@ -210,6 +218,8 @@ int main()
     }
     UAudioSystem::Shutdown();
 
+    delete result;
+
     // 종료 정리
     //ballMng.Release();
 
@@ -220,6 +230,8 @@ int main()
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();
+
+    
 
     return 0;
 }
