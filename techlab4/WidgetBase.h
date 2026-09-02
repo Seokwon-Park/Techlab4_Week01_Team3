@@ -17,6 +17,7 @@ class WidgetBase
 public:
 	~WidgetBase();
 
+
 	void Init(const std::vector<TextBlockData>& pTextBlockDatas);
 	void Update(float dt);
 	void Render(FTextRenderer* textrenderer);

@@ -11,6 +11,7 @@ WidgetBase::~WidgetBase()
 	Release();
 }
 
+
 void WidgetBase::Init(const std::vector<TextBlockData>& pTextBlockDatas)
 {
 	TextBlockDatas = pTextBlockDatas;

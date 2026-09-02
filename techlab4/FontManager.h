@@ -65,9 +65,4 @@ private:
     //여러장의 폰트 이미지
     std::vector<std::string> FontTextureFilePaths;
 
-    // 텍스트 렌더러
-   // FTextRenderer* TextRenderer;
-
-    // 나중에 실제 문자열을 담을 버퍼
-   // FTextBuffer* TextBuffer;
 };

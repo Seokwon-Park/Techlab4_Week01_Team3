@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "RectRender.h"
+#include "RectBuffer.h"
 
 class WidgetBase;
 class URenderer;
@@ -31,5 +33,9 @@ private:
 
 	//동적 위젯
 	TextBlock* SelectCursor;
+	RectRender RectRenderer;
+
+	RectBuffer BlackRect;
+	RectBuffer WhiteRect;
 };
 
