@@ -25,7 +25,11 @@ void CreditState::Init(URenderer& renderer)
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> CreditData = {
-		{L"Credit State", 0, 400},
+		{L"Credit State", -60, 400},
+		{L"박석원", -50, 300},
+		{L"박서진", -50, 200},
+		{L"조영호", -50, 100},
+		{L"조혁", -50, 0},
 	};
 
 	Widget->Init(CreditData);
