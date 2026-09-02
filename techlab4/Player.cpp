@@ -56,5 +56,7 @@ void APlayer::ResetBall(UBall* Ball)
 	Ball->SetState(EBallState::Wait);
 	Ball->Velocity = FVector();
 
+	Ball->SetBallOwner(this);
+
 	OwnBalls.push_back(Ball);
 }

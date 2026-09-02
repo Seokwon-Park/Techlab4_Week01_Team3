@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EGameState.h"
+#include "AudioSystem.h"
 class URenderer;
 
 class IGameState
