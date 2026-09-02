@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "RectRender.h"
+#include "RectBuffer.h"
 
 class WidgetBase;
 class URenderer;
@@ -26,5 +28,10 @@ public:
 
 private:
 	WidgetBase* Widget;
+
+	RectRender RectRenderer;
+
+	RectBuffer BlackRect;
+	RectBuffer WhiteRect;
 };
 

@@ -15,6 +15,8 @@ struct TextBlockData
 class WidgetBase
 {
 public:
+
+
 	void Init(const std::vector<TextBlockData>& pTextBlockDatas);
 	void Update(float dt);
 	void Render(FTextRenderer* textrenderer);

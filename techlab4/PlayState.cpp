@@ -19,7 +19,7 @@ void PlayState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> PlayStateData = {
-		{"Play State", 0, 400},
+		{L"Play State", 0, 400},
 	};
 
 	Widget->Init(PlayStateData);

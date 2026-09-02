@@ -167,6 +167,8 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClInclude Include="PlayState.h" />
     <ClInclude Include="PrimitiveManager.h" />
     <ClInclude Include="Random.h" />
+    <ClInclude Include="RectBuffer.h" />
+    <ClInclude Include="RectRender.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="TextBlock.h" />
     <ClInclude Include="Texture2D.h" />
@@ -204,6 +206,8 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     <ClCompile Include="ParticleSystem.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayState.cpp" />
+    <ClCompile Include="RectBuffer.cpp" />
+    <ClCompile Include="RectRender.cpp" />
     <ClCompile Include="TextBlock.cpp" />
     <ClCompile Include="Texture2D.cpp" />
     <ClCompile Include="UBall.cpp" />
@@ -213,6 +217,9 @@ xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="FontShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="RectShader.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="ShaderW0.hlsl">

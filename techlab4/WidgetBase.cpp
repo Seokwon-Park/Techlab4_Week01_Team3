@@ -3,6 +3,7 @@
 #include "FontManager.h"
 #include "FTextRenderer.h"
 
+
 void WidgetBase::Init(const std::vector<TextBlockData>& pTextBlockDatas)
 {
 	TextBlockDatas = pTextBlockDatas;

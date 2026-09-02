@@ -19,7 +19,7 @@ void CreditState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> CreditData = {
-		{"Credit State", 0, 400},
+		{L"Credit State", 0, 400},
 	};
 
 	Widget->Init(CreditData);

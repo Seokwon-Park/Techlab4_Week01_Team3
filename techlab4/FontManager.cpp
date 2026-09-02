@@ -32,7 +32,7 @@ void FontManager::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceCo
 	for (int page = 0; page < FontData->GetPageCount(); ++page)
 	{
 		std::filesystem::path exePath(ExeFilePath);
-		std::filesystem::path texPath = exePath / "Resource" / "Text" / ("HangleFont_" + std::to_string(page) + ".tga");
+		std::filesystem::path texPath = exePath / "Resource" / "Text" / ("Hangle_Eng_Num_" + std::to_string(page) + ".tga");
 		std::wstring wideTexturePath = texPath.wstring();
 
 		// 디버그 출력(런타임 확인용)

@@ -157,8 +157,8 @@ int main()
     //텍스트 렌더러
     FTextRenderer TextRenderer;
     FontManager::GetInstance().SetTextRenderer(&TextRenderer);
-    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\HangleFont.fnt");
-    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\HangleFont_0.tga");
+    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\Hangle_Eng_Num.fnt");
+    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\Hangle_Eng_Num_0.tga");
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, width, height);
 
 

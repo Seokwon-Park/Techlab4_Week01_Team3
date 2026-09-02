@@ -19,7 +19,7 @@ void GameOverState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> GameOverData = {
-		{"Game Over Stage", 0, 0},
+		{L"Game Over Stage", 0, 0},
 	};
 
 	Widget->Init(GameOverData);
