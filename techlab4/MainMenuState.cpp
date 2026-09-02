@@ -27,10 +27,9 @@ void MainMenuState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> MainMenuData = {
-		{"Test", 0, 0},
-		{"Test1", 0, -100},
-		{"Test2", 0, 100},
-		{">", -100, 0},
+		{L"크레딧", 0, 0},
+		{L"종료", 0, -100},
+		{L"게임시작", 0, 100}
 	};
 
 	Widget->Init(MainMenuData);

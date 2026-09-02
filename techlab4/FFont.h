@@ -22,7 +22,17 @@ struct FFontCharacter
     int YOffset = 0;
 
     int XAdvance = 0;
+	int PAGE = 0;
 };
+
+//draw 구간의 구조체 
+struct FFontDrawBatch
+{
+    int Page = 0;
+    uint32_t StartIndex = 0;
+    uint32_t IndexCount = 0;
+};
+
 
 struct FFontVertex
 {
@@ -66,12 +76,13 @@ public:
     // 폰트 이미지 크기
     int GetTextureWidth() const;
     int GetTextureHeight() const;
+    int GetPageCount() const;
 
     void BuildCharacterQuad(FFontVertex* vertices, int charId, float drawX, float drawY) const;
 
-    void BuildTextMesh(const std::string& text, float drawX, float drawY, std::vector<FFontVertex>& vertices, std::vector<uint32_t>& indices) const;
+    void BuildTextMesh(const std::wstring& text, float drawX, float drawY, std::vector<FFontVertex>& vertices, std::vector<uint32_t>& indices, std::vector<FFontDrawBatch>& batches) const;
 
-
+    
 
 private:
 
@@ -81,5 +92,7 @@ private:
     // BMFont 이미지 크기
     int TextureWidth;
     int TextureHeight;
+	int PageCount = 0;
+	
 };
 

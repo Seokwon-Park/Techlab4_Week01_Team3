@@ -7,7 +7,7 @@ class FTextRenderer;
 
 struct TextBlockData
 {
-	std::string Text;
+	std::wstring Text;
 	int posX;
 	int posY;
 };

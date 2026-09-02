@@ -11,7 +11,7 @@ public:
 	~TextBlock();
 
 	//Text Buffer 생성
-	void CreateTextBuffer(ID3D11Device* device, const FFont* font, const std::string& text, float posx, float posy);
+	void CreateTextBuffer(ID3D11Device* device, const FFont* font, const std::wstring& text, float posx, float posy);
 	//TextBuffer 반환
 	FTextBuffer* GetTextBuffer();
 

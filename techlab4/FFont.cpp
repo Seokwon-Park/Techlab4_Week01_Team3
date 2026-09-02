@@ -7,8 +7,10 @@
 
 
 FFont::FFont()
-    : TextureWidth(0)
+    : 
+    TextureWidth(0)
     , TextureHeight(0)
+	, PageCount(0)
 {
 }
 
@@ -68,6 +70,11 @@ bool FFont::LoadFromFile(const std::string& filePath)
                 {
                     TextureHeight = GetValue(token);
                 }
+
+                else if (token.rfind("pages=", 0) == 0)
+                {
+                    PageCount = GetValue(token);
+                }
             }
         }
 
@@ -122,6 +129,10 @@ bool FFont::LoadFromFile(const std::string& filePath)
                 {
                     character.XAdvance = GetValue(token);
                 }
+				else if (token.rfind("page=", 0) == 0)
+				{
+					character.PAGE = GetValue(token);
+				}
             }
 
 
@@ -130,6 +141,7 @@ bool FFont::LoadFromFile(const std::string& filePath)
         }
     }
 
+    
 
     file.close();
 
@@ -155,6 +167,10 @@ bool FFont::LoadFromFile(const std::string& filePath)
     return true;
 }
 
+int FFont::GetPageCount() const
+{
+    return PageCount;
+}
 
 // 해당 글자가 존재하는지
 
@@ -315,31 +331,27 @@ void FFont::BuildCharacterQuad(
 }
 
 void FFont::BuildTextMesh(
-    const std::string& text,
+    const std::wstring& text,
     float drawX,
     float drawY,
     std::vector<FFontVertex>& vertices,
-    std::vector<uint32_t>& indices) const
+    std::vector<uint32_t>& indices,
+    std::vector<FFontDrawBatch>& batches) const
 {
-    // 이전 데이터 제거
     vertices.clear();
     indices.clear();
-
+    batches.clear();
 
     float currentX = drawX;
-	
 
-
-    for (char c : text)
+    for (wchar_t c : text)
     {
-        int charId =
-            static_cast<unsigned char>(c);
+        const int charId =
+            static_cast<int>(c);
 
-        // 공백 처리
-
-        if (c == ' ')
+        if (c == L' ')
         {
-            currentX += 5.0f;
+            currentX += 20.0f;
             continue;
         }
 
@@ -351,19 +363,24 @@ void FFont::BuildTextMesh(
             continue;
         }
 
-        // 현재 글자가 시작할 정점 번호
-        uint32_t baseVertex =
-            static_cast<uint32_t>(
-                vertices.size()
-                );
-        // 글자 하나가 들어갈 정점 4개 확보
+        // 이전 글자와 페이지가 다르면 새로운 Draw 구간 생성
+        if (batches.empty() ||
+            batches.back().Page != info->PAGE)
+        {
+            FFontDrawBatch batch;
 
+            batch.Page = info->PAGE;
+            batch.StartIndex =
+                static_cast<uint32_t>(indices.size());
+            batch.IndexCount = 0;
 
-        vertices.resize(
-            vertices.size() + 4
-        );
+            batches.push_back(batch);
+        }
 
-        // 기존 함수로 사각형 정점 생성
+        const uint32_t baseVertex =
+            static_cast<uint32_t>(vertices.size());
+
+        vertices.resize(vertices.size() + 4);
 
         BuildCharacterQuad(
             &vertices[baseVertex],
@@ -372,8 +389,6 @@ void FFont::BuildTextMesh(
             drawY
         );
 
-
-        // 인덱스 6개 생성
         indices.push_back(baseVertex + 0);
         indices.push_back(baseVertex + 1);
         indices.push_back(baseVertex + 2);
@@ -382,10 +397,13 @@ void FFont::BuildTextMesh(
         indices.push_back(baseVertex + 1);
         indices.push_back(baseVertex + 3);
 
+        // 방금 추가한 글자 인덱스 6개
+        batches.back().IndexCount += 6;
 
-        // 다음 글자가 시작될 X 위치
-
-        currentX += static_cast<float>(info->XAdvance);
+        currentX +=
+            static_cast<float>(info->XAdvance);
     }
+
+  
 }
 

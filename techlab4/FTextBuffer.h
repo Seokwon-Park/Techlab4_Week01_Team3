@@ -21,7 +21,7 @@ public:
     bool Create(
         ID3D11Device* device,
         const FFont& font,
-        const std::string& text,
+        const std::wstring& text,
         float x,
         float y
     );
@@ -35,6 +35,10 @@ public:
     void Bind(
         ID3D11DeviceContext* context
     ) const;
+
+    //배치 조회 함수 
+    const std::vector<FFontDrawBatch>&
+        GetDrawBatches() const;
 
 
     // Index 개수
@@ -51,4 +55,6 @@ private:
     ID3D11Buffer* IndexBuffer;
 
     UINT IndexCount;
+    // 저장 공간 추가 
+    std::vector<FFontDrawBatch> DrawBatches; 
 };

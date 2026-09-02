@@ -19,7 +19,6 @@
 #include "UBrick.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
-#include "GameManager.h"
 #include "FTextRenderer.h"
 #include "FGame.h"
 
@@ -158,32 +157,11 @@ int main()
     //텍스트 렌더러
     FTextRenderer TextRenderer;
     FontManager::GetInstance().SetTextRenderer(&TextRenderer);
-    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\TestFont.fnt");
-    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\TestFont_0.tga");
+    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\HangleFont.fnt");
+    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\HangleFont_0.tga");
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, width, height);
 
 
-    ////////////////////////////////////////////////////////////////////
-    /*FGame FontManager;
-
-    if (!FontManager.Initialize(
-        renderer.GetDevice(),
-        renderer.GetDeviceContext()))
-    {
-        MessageBox(
-            hWnd,
-            L"폰트 초기화 실패: fnt, tga, hlsl 경로를 확인하세요.",
-            L"Error",
-            MB_OK
-        );
-
-        return -1;
-    }*/
-    //renderer.Prepare();
-
-	/*FontManager.Initialize(renderer.GetDevice(), renderer.GetDeviceContext());*/
-	
-    ////////////////////////////////////////////////////////////////////////////////
 
     //renderer에서 아래 항목들을 가져와 TextRenderer에 넣어주기.
     IDXGISwapChain* TempSwapChain = renderer.GetSwapChain();
