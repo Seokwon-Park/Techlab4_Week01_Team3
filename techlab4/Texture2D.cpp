@@ -14,3 +14,18 @@ void FTexture2DData::LoadFromFile(const char* filename)
 		stbi_image_free(data);
 	}
 }
+
+FTexture2D::~FTexture2D()
+{
+	if (ShaderResourceView)
+	{
+		ShaderResourceView->Release();
+		ShaderResourceView = nullptr;
+	}
+
+	if (Texture)
+	{
+		Texture->Release();
+		Texture = nullptr;
+	}
+}

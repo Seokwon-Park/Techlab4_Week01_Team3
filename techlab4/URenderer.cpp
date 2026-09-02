@@ -144,6 +144,7 @@ void URenderer::ReleaseSamplerState()
 
 void URenderer::Release()
 {
+	if (DefaultSamplerState) DefaultSamplerState->Release();
 	if (RasterizerState) RasterizerState->Release();
 	if (VertexBufferSphere) VertexBufferSphere->Release();
 	if (VertexBufferQuad) VertexBufferQuad->Release();

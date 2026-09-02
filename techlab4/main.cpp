@@ -387,6 +387,8 @@ int main()
     }
     UAudioSystem::Shutdown();
 
+    delete result;
+
     // 종료 정리
     ballMng.Release();
 
@@ -397,6 +399,8 @@ int main()
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();
+
+    
 
     return 0;
 }
