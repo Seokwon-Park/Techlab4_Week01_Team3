@@ -309,6 +309,18 @@ void FTextRenderer::Render(
         0,
         0
     );
+    ///////////////////////////////////////////////////////////
+    // 텍스트 렌더링에 사용한 리소스 해제
+    ID3D11ShaderResourceView* nullSRV = nullptr;
+    context->PSSetShaderResources(0, 1, &nullSRV);
+
+    // 텍스트용 알파 블렌딩 해제
+    context->OMSetBlendState(
+        nullptr,
+        nullptr,
+        0xffffffff
+    );
+    /////////////////////////////////////////////////////////
 
 }
 

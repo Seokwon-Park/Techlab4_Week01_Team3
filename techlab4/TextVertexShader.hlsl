@@ -9,9 +9,9 @@ struct VS_OUTPUT
     float4 Position : SV_POSITION;
     float2 UV       : TEXCOORD0;
 };
-
+////////////////////////////////
 cbuffer projection : register(b0)
-{
+{/////////////////////////////////////////
     float4x4 Projection;
 };
 

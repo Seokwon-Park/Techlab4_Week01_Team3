@@ -42,7 +42,7 @@ bool FGame::Initialize(
     {
         return false;
     }
-    ///////////////////////////
+  
     if (!TextBuffer.Create(
         device,
         Font,
@@ -53,7 +53,6 @@ bool FGame::Initialize(
         return false;
     }
 
-/////////////////////////////////
     return true;
 }
 void FGame::Render(

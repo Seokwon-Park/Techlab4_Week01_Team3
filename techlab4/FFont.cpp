@@ -268,24 +268,13 @@ void FFont::BuildCharacterQuad(
 
     FUVRect uv = GetUV(charId);
 
-   /* float left =
-        drawX + static_cast<float>(info->X);
 
-    float top =
-        drawY - static_cast<float>(info->Y);
-
-    float right =
-        left + static_cast<float>(info->Width);
-
-    float bottom =
-        top - static_cast<float>(info->Height);*/
-
-
+    // 왼쪽이랑 위쪽 위치 오프셋 고려하는 것 추가 
     float left =
-        drawX;
+        drawX + static_cast<float>(info->XOffset);
 
     float top =
-        drawY;
+        drawY - static_cast<float>(info->YOffset);
 
     float right =
         left + static_cast<float>(info->Width);
@@ -339,6 +328,7 @@ void FFont::BuildTextMesh(
 
 
     float currentX = drawX;
+	
 
 
     for (char c : text)

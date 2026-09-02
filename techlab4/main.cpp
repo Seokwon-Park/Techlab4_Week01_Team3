@@ -260,8 +260,8 @@ int main()
         //////////////////////////////////////////////////////////////////////////////
         renderer.Prepare();
 
-        GameManager::GetInstance().Update(0);
-        FontManager.Render(renderer.GetDeviceContext());
+       /* GameManager::GetInstance().Update(0);
+
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
@@ -270,12 +270,12 @@ int main()
         ImGui::Render();
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-        renderer.SwapBuffer();
+        renderer.SwapBuffer();*/
 
         //////////////////////////////////////////////////////////////////////////////////
 
         int currentCount = ballMng.Size;
-
+        FontManager.Render(renderer.GetDeviceContext());
         //// 볼 추가 및 제거
         //while (currentCount < TargetBallCount)
         //{
