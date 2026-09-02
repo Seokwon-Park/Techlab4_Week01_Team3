@@ -31,10 +31,12 @@ void BrickMap::LoadMap(std::string mapName)
 	file.seekg(0, std::ios::beg);
 	//brickMat = new UBrick * [width * height];
 	brickMat.resize(width * height);
+	float brickWidth = Config::Brick::brickWidth;
+	float brickHeight = Config::Brick::brickHeight;
 	FVector brickStartLocation;
 	// TODO:: brick 크기 변할때 birck map 크기도 변해야함. 현재는 하드코딩
-	brickStartLocation.x = -width * 50.0f / 2.0f + (50.0f / 2.0f);
-	brickStartLocation.y = height * 100.0f / 2.0f - (50.0f / 2.0f);
+	brickStartLocation.x = -width * brickWidth / 2.0f + (brickWidth / 2.0f);
+	brickStartLocation.y = height * brickHeight / 2.0f - (brickHeight / 2.0f);
 	row = 0;
 	while (std::getline(file, line))
 	{
@@ -44,8 +46,6 @@ void BrickMap::LoadMap(std::string mapName)
 			int brickType = brickTypeChar - '0';
 			if (brickType > 0)
 			{
-				float brickWidth = 50.0f;
-				float brickHeight = 100.0f;
 				FVector location(brickStartLocation.x + col * brickWidth, brickStartLocation.y - row * brickHeight, 0.0f);
 				UBrick* newBrick = new UBrick(location, brickWidth, brickHeight, brickType);
 				brickMat[row * width + col] = newBrick;

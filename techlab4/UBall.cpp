@@ -3,6 +3,7 @@
 #include "Bar.h"
 #include "UBrick.h"
 #include "Player.h"
+#include "Config.h"
 
 #include <iostream>
 
@@ -12,7 +13,7 @@ bool UBall::bEnableSplit = false;
 
 UBall::UBall()
 {
-    Radius = 40.0f;
+    Radius = Config::Ball::ballRadius;
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
     float range = 0.8f;
@@ -38,7 +39,7 @@ UBall::UBall()
 
 UBall::UBall(const FVector& inLocation, const FVector& inVelocity)
 {
-    Radius = 40.0f;
+    Radius = Config::Ball::ballRadius;
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
     float range = 0.8f;
