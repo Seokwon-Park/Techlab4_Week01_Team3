@@ -32,11 +32,10 @@ struct FTGAHeader
 #pragma pack(pop)
 
 FTextRenderer::FTextRenderer()
-   : ProjectionBuffer(nullptr)
+    : ProjectionBuffer(nullptr)
     , TextVertexShader(nullptr)
     , TextPixelShader(nullptr)
     , TextInputLayout(nullptr)
-    , FontTexture(nullptr)
     , SamplerState(nullptr)
     , BlendState(nullptr)
 {
@@ -54,86 +53,71 @@ bool FTextRenderer::Initialize(
     float screenWidth,
     float screenHeight)
 {
-    if (device == nullptr ||
-        context == nullptr)
-    {
-        return false;
-    }
+    
+      if (device == nullptr ||
+          context == nullptr)
+      {
+          return false;
+      }
 
     Device = device;
     DeviceContext = context;
 
 
-    D3D11_BUFFER_DESC bufferDesc{};
+      D3D11_BUFFER_DESC bufferDesc{};
 
-    bufferDesc.Usage =
-        D3D11_USAGE_DYNAMIC;
+      bufferDesc.Usage =
+          D3D11_USAGE_DYNAMIC;
 
-    bufferDesc.ByteWidth =
-        sizeof(DirectX::XMMATRIX);
+      bufferDesc.ByteWidth =
+          sizeof(DirectX::XMMATRIX);
 
-    bufferDesc.BindFlags =
-        D3D11_BIND_CONSTANT_BUFFER;
+      bufferDesc.BindFlags =
+          D3D11_BIND_CONSTANT_BUFFER;
 
-    bufferDesc.CPUAccessFlags =
-        D3D11_CPU_ACCESS_WRITE;
+      bufferDesc.CPUAccessFlags =
+          D3D11_CPU_ACCESS_WRITE;
 
 
-    HRESULT hr =
-        device->CreateBuffer(
-            &bufferDesc,
-            nullptr,
-            &ProjectionBuffer
-        );
+      HRESULT hr =
+          device->CreateBuffer(
+              &bufferDesc,
+              nullptr,
+              &ProjectionBuffer
+          );
 
-    if (FAILED(hr))
-    {
-        return false;
-    }
+      if (FAILED(hr))
+      {
+          return false;
+      }
 
-    if (!CreateShaders(device))
-    {
-        return false;
-    }
-  
-    // Sampler
-   
-    if (!CreateSampler(device))
-    {
-        return false;
-    }
-  
-    // Alpha Blend
-   
-    if (!CreateBlendState(device))
-    {
-        return false;
-    }
-   
-    // 직교 투영
+      if (!CreateShaders(device))
+      {
+          return false;
+      }
+
+      // Sampler
+
+      if (!CreateSampler(device))
+      {
+          return false;
+      }
+
+      // Alpha Blend
+
+      if (!CreateBlendState(device))
+      {
+          return false;
+      }
+
+      // 직교 투영
+
+     UpdateProjection(
+          context,
+          screenWidth,
+          screenHeight
+      );
     
-   UpdateProjection(
-        context,
-        screenWidth,
-        screenHeight
-    );
-
-    // CPU에 사용할 기본 Projection 생성
-    float halfWidth =
-        screenWidth / 2.0f;
-
-    float halfHeight =
-        screenHeight / 2.0f;
-
-    /*DirectX::XMMATRIX ortho =
-        DirectX::XMMatrixOrthographicOffCenterLH(
-            -halfWidth,
-            halfWidth,
-            -halfHeight,
-            halfHeight,
-            0.0f,
-            1.0f
-        );*/
 
     DirectX::XMMATRIX ortho =
         DirectX::XMMatrixOrthographicOffCenterLH(
@@ -145,8 +129,8 @@ bool FTextRenderer::Initialize(
             1.0f
         );
 
-   ProjectionMatrix =
-        DirectX::XMMatrixTranspose( ortho );
+    ProjectionMatrix =
+        DirectX::XMMatrixTranspose(ortho);
 
 
     return true;
@@ -246,12 +230,12 @@ void FTextRenderer::Render(
         return;
     }
 
-    if (FontTexture == nullptr)
+    if (FontTextures.empty())
     {
         return;
     }
 
-	// Input 레이아웃 연결
+    // Input 레이아웃 연결
     context->IASetInputLayout(
         TextInputLayout
     );
@@ -280,11 +264,7 @@ void FTextRenderer::Render(
         0
     );
 
-    context->PSSetShaderResources(
-        0,
-        1,
-        &FontTexture
-    );
+
 
     context->PSSetSamplers(
         0,
@@ -306,12 +286,34 @@ void FTextRenderer::Render(
         0xffffffff
     );
 
-    // 사각형 그리기
-    context->DrawIndexed(
-        textBuffer.GetIndexCount(),
-        0,
-        0
-    );
+    for (const FFontDrawBatch& batch :
+        textBuffer.GetDrawBatches())
+    {
+        auto textureIt =
+            FontTextures.find(batch.Page);
+
+        if (textureIt == FontTextures.end() ||
+            textureIt->second == nullptr)
+        {
+            continue;
+        }
+
+        ID3D11ShaderResourceView* texture =
+            textureIt->second;
+
+        context->PSSetShaderResources(
+            0,
+            1,
+            &texture
+        );
+
+        context->DrawIndexed(
+            batch.IndexCount,
+            batch.StartIndex,
+            0
+        );
+    }
+
     ///////////////////////////////////////////////////////////
     // 텍스트 렌더링에 사용한 리소스 해제
     ID3D11ShaderResourceView* nullSRV = nullptr;
@@ -342,11 +344,16 @@ void FTextRenderer::Release()
     }
 
 
-    if (FontTexture)
+    for (auto& pair : FontTextures)
     {
-        FontTexture->Release();
-        FontTexture = nullptr;
+        if (pair.second)
+        {
+            pair.second->Release();
+            pair.second = nullptr;
+        }
     }
+
+    FontTextures.clear();
 
 
     if (TextInputLayout)
@@ -387,8 +394,8 @@ bool FTextRenderer::CreateShaders(
     ID3DBlob* pixelBlob = nullptr;
     ID3DBlob* errorBlob = nullptr;
 
-	//버텍스 셰이더 컴파일
-   
+    //버텍스 셰이더 컴파일
+
     HRESULT hr =
         D3DCompileFromFile(
             L"TextVertexShader.hlsl",
@@ -418,7 +425,7 @@ bool FTextRenderer::CreateShaders(
         return false;
     }
     // 픽셀 셰이더 컴파일
-  hr =
+    hr =
         D3DCompileFromFile(
             L"TextPixelShader.hlsl",
             nullptr,
@@ -448,9 +455,9 @@ bool FTextRenderer::CreateShaders(
 
         return false;
     }
-   
+
     // 버텍스 셰이더 생성
-   
+
     hr =
         device->CreateVertexShader(
             vertexBlob->GetBufferPointer(),
@@ -528,25 +535,7 @@ bool FTextRenderer::CreateShaders(
     return true;
 }
 
-void FTextRenderer::SetFontTexture(
-    ID3D11ShaderResourceView* texture)
-{
-    // 기존 Texture가 있다면 해제
-    if (FontTexture)
-    {
-        FontTexture->Release();
-        FontTexture = nullptr;
-    }
 
-    FontTexture = texture;
-
-    // 외부에서 받은 SRV를 우리가 보관하므로
-    // 참조 카운트 증가
-    if (FontTexture)
-    {
-        FontTexture->AddRef();
-    }
-}
 
 bool FTextRenderer::CreateSampler(
     ID3D11Device* device)
@@ -647,6 +636,7 @@ bool FTextRenderer::CreateBlendState(
 
 bool FTextRenderer::LoadFontTexture(
     ID3D11Device* device,
+    int page,
     const wchar_t* filePath)
 {
     if (device == nullptr || filePath == nullptr)
@@ -655,15 +645,7 @@ bool FTextRenderer::LoadFontTexture(
     }
 
 
-    // ========================================================
-    // 기존 FontTexture 제거
-    // ========================================================
 
-    if (FontTexture)
-    {
-        FontTexture->Release();
-        FontTexture = nullptr;
-    }
 
 
     // ========================================================
@@ -1181,25 +1163,37 @@ bool FTextRenderer::LoadFontTexture(
     // 10. Shader Resource View 생성
     // ========================================================
 
+    ID3D11ShaderResourceView* newTexture = nullptr;
+
     hr =
         device->CreateShaderResourceView(
             texture,
             nullptr,
-            &FontTexture
+            &newTexture
         );
 
-
-    // Texture2D 자체는 SRV가 참조하므로
-    // 여기서는 Release 가능
     texture->Release();
-
 
     if (FAILED(hr))
     {
-        FontTexture = nullptr;
         return false;
     }
 
+    // 같은 페이지를 다시 로드할 경우 기존 텍스처 해제
+    auto existing =
+        FontTextures.find(page);
+
+    if (existing != FontTextures.end())
+    {
+        if (existing->second)
+        {
+            existing->second->Release();
+        }
+
+        FontTextures.erase(existing);
+    }
+
+    FontTextures[page] = newTexture;
 
     return true;
 }

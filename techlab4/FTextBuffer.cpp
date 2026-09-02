@@ -15,7 +15,7 @@ FTextBuffer::~FTextBuffer()
 bool FTextBuffer::Create(
     ID3D11Device* device,
     const FFont& font,
-    const std::string& text,
+    const std::wstring& text,
     float x,
     float y)
 {
@@ -32,6 +32,8 @@ bool FTextBuffer::Create(
     std::vector<FFontVertex> vertices;
 
     std::vector<uint32_t> indices;
+
+    std::vector<FFontDrawBatch> batches;
    
     // 글자마다 사각형 생성
     
@@ -40,13 +42,16 @@ bool FTextBuffer::Create(
         x,
         y,
         vertices,
-        indices
+        indices,
+		batches
     );
 
-    if (vertices.empty() || indices.empty())
+    if (vertices.empty() || indices.empty() || batches.empty())
     {
         return false;
     }
+
+    DrawBatches = batches;
 
    IndexCount =
         static_cast<UINT>(
@@ -185,5 +190,23 @@ void FTextBuffer::ClearBuffer()
 
 void FTextBuffer::Release()
 {
-    // 내용
+	if (VertexBuffer)
+	{
+		VertexBuffer->Release();
+		VertexBuffer = nullptr;
+	}
+	if (IndexBuffer)
+	{
+		IndexBuffer->Release();
+		IndexBuffer = nullptr;
+	}
+
+	IndexCount = 0;
+	DrawBatches.clear();
+}
+
+const std::vector<FFontDrawBatch>&
+FTextBuffer::GetDrawBatches() const
+{
+    return DrawBatches;
 }

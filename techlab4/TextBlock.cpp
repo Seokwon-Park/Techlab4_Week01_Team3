@@ -14,7 +14,7 @@ TextBlock::~TextBlock()
 	}
 }
 
-void TextBlock::CreateTextBuffer(ID3D11Device * device, const FFont * font, const std::string & text, float posx, float posy)
+void TextBlock::CreateTextBuffer(ID3D11Device * device, const FFont * font, const std::wstring & text, float posx, float posy)
 {
 	if (TextBuffer)
 	{

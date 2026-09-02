@@ -7,6 +7,7 @@
 #include <cstring>
 #include <wincodec.h>
 #include <wrl/client.h>
+#include <unordered_map>
 
 #pragma comment(lib, "windowscodecs.lib")
 
@@ -29,6 +30,7 @@ public:
 
     bool LoadFontTexture(
         ID3D11Device* device,
+        int page,
         const wchar_t* filePath
     );
 
@@ -37,10 +39,6 @@ public:
         ID3D11DeviceContext* context,
         float screenWidth,
         float screenHeight
-    );
-
-    void SetFontTexture(
-        ID3D11ShaderResourceView* texture
     );
 
     void BindProjection(
@@ -85,8 +83,12 @@ private:
     ID3D11PixelShader* TextPixelShader;
     ID3D11InputLayout* TextInputLayout;
 
-    // 폰트 이미지
-    ID3D11ShaderResourceView* FontTexture;
+
+	//페이지별 폰트 텍스처 저장
+    std::unordered_map<
+        int,
+        ID3D11ShaderResourceView*
+    > FontTextures;
 
     // 텍스처 샘플 읽기
     ID3D11SamplerState* SamplerState;

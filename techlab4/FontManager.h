@@ -53,8 +53,10 @@ private:
     ~FontManager();
 
     // 폰트 데이터
-    FFont* FontData;
-
+    
+    FFont* FontData = nullptr;
+    FTextRenderer* TextRenderer = nullptr;
+    FTextBuffer* TextBuffer = nullptr;
     //fnt 파일 경로
     std::string FntFilePath;
 
@@ -65,8 +67,8 @@ private:
     std::vector<std::string> FontTextureFilePaths;
 
     // 텍스트 렌더러
-    FTextRenderer* TextRenderer;
+   // FTextRenderer* TextRenderer;
 
     // 나중에 실제 문자열을 담을 버퍼
-    FTextBuffer* TextBuffer;
+   // FTextBuffer* TextBuffer;
 };
