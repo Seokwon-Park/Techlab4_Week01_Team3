@@ -43,5 +43,5 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     float4 texColor = tex.Sample(texSampler, input.uv);
 
-    return texColor * input.color;
+    return texColor;
 }

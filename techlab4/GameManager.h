@@ -2,6 +2,7 @@
 #include "EGameState.h"
 
 class IGameState;
+class URenderer;
 
 class GameManager
 {
@@ -30,6 +31,9 @@ public:
 	void MakeGameOver();
 
 	//필요한 함수 구현해도 됩니다.
+
+	//main에서 만든 렌더러를 받기 위함
+	void SetObjRenderer(URenderer* renderer);
 	
 private:
 	//생성자를 private으로 하여 막음
@@ -40,5 +44,7 @@ private:
 private:
 	//현재 스테이트
 	IGameState* CurrentState = nullptr;
+	//Object 렌더러
+	URenderer* ObjRenderer = nullptr;
 };
 

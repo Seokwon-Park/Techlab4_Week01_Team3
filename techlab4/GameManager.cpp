@@ -11,6 +11,15 @@
 #include "Input.h"
 #include "KeyCode.h"
 
+#include "URenderer.h"
+
+void GameManager::SetObjRenderer(URenderer* renderer)
+{
+	if (renderer == nullptr) return;
+
+	ObjRenderer = renderer;
+}
+
 GameManager::GameManager()
 {
 	//처음 시작하면 메인 메뉴
@@ -32,7 +41,11 @@ void GameManager::Update(float t)
 {
 	if (!CurrentState) return;
 
-	
+	//테스트를 위한 임시 키
+	//1 : MainMenu State로 전환
+	//2 : Play State로 전환
+	//3 : GameOver State로 전환
+	//4 : Credit State로 전환
 	if (FInput::IsKeyDown(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);

@@ -23,6 +23,8 @@
 #include "FTextRenderer.h"
 #include "FGame.h"
 
+#include "GameManager.h"
+
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -144,6 +146,7 @@ int main()
 
     renderer.UpdateProjection(height, (float)width / (float)height);
 
+
 	/*FTextRenderer textRenderer;
 	textRenderer.Initialize(renderer.GetDevice(), renderer.GetDeviceContext(), (float)width, (float)height);*/
 
@@ -177,6 +180,10 @@ int main()
     ID3D11Texture2D* TempFrameBuffer = renderer.GetFrameBuffer();
     ID3D11RenderTargetView* TempFrameBufferRTV = renderer.GetFrameBufferRTV();
     D3D11_VIEWPORT TempViewportInfo = renderer.GetViewportInfo();
+
+    //게임 매니저에 렌더러 넘겨주기.
+    GameManager::GetInstance().SetObjRenderer(&renderer);
+
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -379,6 +386,11 @@ int main()
         //    TargetBallCount = ballMng.Size;
         //}
 
+        //게임 매니저 업데이트
+        //Update(t)의 델타 타임은 임시로 0이라고 함.
+        GameManager::GetInstance().Update(0);
+
+
         // 렌더링
         //renderer.Prepare();
         //renderer.PrepareShader();
@@ -441,6 +453,8 @@ int main()
     }
     UAudioSystem::Shutdown();
 
+    delete result;
+
     // 종료 정리
     ballMng.Release();
 
@@ -451,6 +465,8 @@ int main()
     renderer.ReleaseConstantBuffer();
     renderer.ReleaseShader();
     renderer.Release();
+
+    
 
     return 0;
 }
