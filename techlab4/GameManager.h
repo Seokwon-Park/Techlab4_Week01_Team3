@@ -32,7 +32,7 @@ public:
 	void ChangeState(EGameState NewState);
 
 	//게임 오버로 만들기
-	void MakeGameOver();
+	void MakeGameOver(int InWinnerID);
 
 	//필요한 함수 구현해도 됩니다.
 
@@ -50,6 +50,8 @@ public:
 		}
 		return nullptr;
 	};
+
+	int GetWinnerID() const { return WinnerID; }
 	
 private:
 	//생성자를 private으로 하여 막음
@@ -62,6 +64,8 @@ private:
 	IGameState* CurrentState = nullptr;
 	//Object 렌더러
 	URenderer* ObjRenderer = nullptr;
+
+	int WinnerID = 0;
 
 	std::unordered_map<std::string, FTexture2D*> Textures;
 };

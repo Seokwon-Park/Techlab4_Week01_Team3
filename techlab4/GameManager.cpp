@@ -31,11 +31,6 @@ void GameManager::LoadTexture(const char* Name, const char* FileName)
 
 GameManager::GameManager()
 {
-	//처음 시작하면 메인 메뉴
-	CurrentState = new MainMenuState();
-	CurrentState->Init(*ObjRenderer);
-
-	//렌더러 생성 여기서??
 }
 
 GameManager::~GameManager()
@@ -77,6 +72,9 @@ void GameManager::Init()
 		LoadTexture(Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
 	}
 
+	//처음 시작하면 메인 메뉴
+	CurrentState = new MainMenuState();
+	CurrentState->Init(*ObjRenderer);
 }
 
 void GameManager::Update(float t)
@@ -170,9 +168,10 @@ void GameManager::ChangeState(EGameState NewState)
 	
 }
 
-void GameManager::MakeGameOver()
+void GameManager::MakeGameOver(int InWinnerID)
 {
 	//누가 이겼는지 표시 필요함.
+	WinnerID = InWinnerID;
 
 	ChangeState(EGameState::GameOver);
 }

@@ -61,7 +61,10 @@ void UBrick::UpdatePrimitive(float t)
 void UBrick::RenderPrimitive(URenderer& renderer)
 {
 	renderer.UpdateConstant(Location, Rotation, Scale);
-	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
+	if (BrickLife <= 1)
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Cracked);
+	else
+		renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
 }
 
 bool UBrick::HandleCollision(UPrimitive* other)

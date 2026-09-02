@@ -49,5 +49,8 @@ private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
 	float playerSpeed;
+
+	bool bIsStateChanged = false;
+	EGameState NextState;
 };
 

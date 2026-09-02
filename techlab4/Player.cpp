@@ -14,12 +14,6 @@ APlayer::~APlayer()
 
 void APlayer::Update(float dt)
 {
-	if (HP <= 0)
-	{
-		GameManager::GetInstance().ChangeState(EGameState::GameOver);
-		return;
-	}
-
 	for (auto Ball : OwnBalls)
 	{
 		Ball->Location = bar->Location + Ball->Radius * PlayerID;

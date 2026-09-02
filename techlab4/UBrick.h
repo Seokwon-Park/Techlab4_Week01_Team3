@@ -29,4 +29,8 @@ public:
     void RenderPrimitive(URenderer& renderer) override;
     bool HandleCollision(UPrimitive* other) override;
     void ApplyVelocity(const FVector& v) override;
+
+    void SetCracked(FTexture2D* Texture) { Cracked = Texture; }
+private:
+    FTexture2D* Cracked;
 };
