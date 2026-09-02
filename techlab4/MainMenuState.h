@@ -3,6 +3,7 @@
 
 class WidgetBase;
 class URenderer;
+class TextBlock;
 
 class MainMenuState :
     public IGameState
@@ -25,6 +26,10 @@ public:
 	EGameState GetStateType() const override { return EGameState::MainMenu; }
 
 private:
+	//HUD 위젯
 	WidgetBase* Widget;
+
+	//동적 위젯
+	TextBlock* SelectCursor;
 };
 

@@ -5,11 +5,14 @@
 #include "KeyCode.h"
 #include "WidgetBase.h"
 #include "FontManager.h"
+#include "TextBlock.h"
 
 #include <string>
 
 MainMenuState::MainMenuState()
 {
+	Widget = nullptr;
+	SelectCursor = nullptr;
 }
 
 MainMenuState::~MainMenuState()
@@ -33,6 +36,12 @@ void MainMenuState::Init()
 	};
 
 	Widget->Init(MainMenuData);
+
+	//커서는 따로 관리
+	TextBlockData CursorData = { L">", -100, 0 };
+	SelectCursor = new TextBlock();
+	Widget->AddTextBlock(SelectCursor, CursorData);
+
 }
 
 void MainMenuState::Update(float t)
@@ -63,6 +72,10 @@ void MainMenuState::Render(URenderer& renderer)
 
 void MainMenuState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
 }
 
 void MainMenuState::Pause(bool pPause)

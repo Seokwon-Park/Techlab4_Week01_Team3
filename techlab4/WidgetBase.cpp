@@ -3,6 +3,11 @@
 #include "FontManager.h"
 #include "FTextRenderer.h"
 
+WidgetBase::~WidgetBase()
+{
+	Release();
+}
+
 void WidgetBase::Init(const std::vector<TextBlockData>& pTextBlockDatas)
 {
 	TextBlockDatas = pTextBlockDatas;
@@ -37,4 +42,24 @@ void WidgetBase::Render(FTextRenderer* textrenderer)
 int WidgetBase::GetSelectedID() const
 {
 	return 0;
+}
+
+void WidgetBase::Release()
+{
+	if (!Blocks.empty())
+	{
+		for (TextBlock* Elem : Blocks)
+		{
+			delete Elem;
+		}
+		Blocks.clear();
+	}
+}
+
+void WidgetBase::AddTextBlock(TextBlock* NewBlock, TextBlockData& BlockData)
+{
+	NewBlock->CreateTextBuffer(FontManager::GetInstance().GetTextRenderer()->GetDevice(), FontManager::GetInstance().GetFontData(),
+							   BlockData.Text, BlockData.posX, BlockData.posY);
+
+	Blocks.push_back(NewBlock);
 }

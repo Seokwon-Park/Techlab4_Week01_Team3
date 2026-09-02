@@ -7,10 +7,13 @@
 #include <iostream>
 
 PlayState::PlayState()
-{}
+{
+	Widget = nullptr;
+}
 
 PlayState::~PlayState()
-{}
+{
+}
 
 void PlayState::Init()
 {
@@ -19,16 +22,17 @@ void PlayState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> PlayStateData = {
-		{"Play State", 0, 400},
+		{L"Play State", 0, 400},
 	};
 
 	Widget->Init(PlayStateData);
 }
 
 void PlayState::Update(float t)
-{}
+{
+}
 
-void PlayState::Render(URenderer & renderer)
+void PlayState::Render(URenderer& renderer)
 {
 	if (!Widget) return;
 
@@ -37,10 +41,16 @@ void PlayState::Render(URenderer & renderer)
 }
 
 void PlayState::Exit()
-{}
+{
+	if (Widget)
+	{
+		Widget->Release();
+	}
+}
 
 void PlayState::Pause(bool pPause)
-{}
+{
+}
 
 //GameManager에게 ChangeState를 호출하는 예시 함수
 void PlayState::CallChangeState()

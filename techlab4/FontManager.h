@@ -53,7 +53,6 @@ private:
     ~FontManager();
 
     // 폰트 데이터
-    
     FFont* FontData = nullptr;
     FTextRenderer* TextRenderer = nullptr;
     FTextBuffer* TextBuffer = nullptr;

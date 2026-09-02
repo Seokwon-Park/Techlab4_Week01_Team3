@@ -6,6 +6,7 @@
 
 GameOverState::GameOverState()
 {
+	Widget = nullptr;
 }
 
 GameOverState::~GameOverState()
@@ -19,7 +20,7 @@ void GameOverState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> GameOverData = {
-		{"Game Over Stage", 0, 0},
+		{L"Game Over Stage", 0, 0},
 	};
 
 	Widget->Init(GameOverData);
@@ -39,6 +40,10 @@ void GameOverState::Render(URenderer& renderer)
 
 void GameOverState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
 }
 
 void GameOverState::Pause(bool pPause)

@@ -6,10 +6,16 @@
 
 CreditState::CreditState()
 {
+	Widget = nullptr;
 }
 
 CreditState::~CreditState()
 {
+	if (Widget)
+	{
+		delete Widget;
+		Widget = nullptr;
+	}
 }
 
 void CreditState::Init()
@@ -19,7 +25,7 @@ void CreditState::Init()
 	Widget = new WidgetBase();
 
 	std::vector<TextBlockData> CreditData = {
-		{"Credit State", 0, 400},
+		{L"Credit State", 0, 400},
 	};
 
 	Widget->Init(CreditData);
@@ -39,6 +45,10 @@ void CreditState::Render(URenderer& renderer)
 
 void CreditState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
 }
 
 void CreditState::Pause(bool pPause)
