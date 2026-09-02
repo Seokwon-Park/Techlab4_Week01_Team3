@@ -25,7 +25,18 @@ SamplerState texSampler : register(s0);
 
 float4 mainPS(PS_INPUT input) : SV_TARGET
 {
+    
+    float screenAspect = 1600.0f / 900.0f;
+    float textureAspect = 1920.0f / 900.0f;
+
+    float scale = screenAspect / textureAspect;
+
+    input.uv.x = (input.uv.x - 0.5f) * scale + 0.5f;
+    
+    
     float4 texColor = tex.Sample(texSampler, input.uv);
 
+    
+    
     return texColor;
 }

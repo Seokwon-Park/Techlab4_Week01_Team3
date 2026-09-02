@@ -136,6 +136,7 @@ int main()
     renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
+    renderer.CreateBGBuffer();
     renderer.UpdateProjection(Config::Window::windowHeight, (float)Config::Window::windowWidth / (float)Config::Window::windowHeight);
 
     //게임 매니저에 렌더러 넘겨주기.

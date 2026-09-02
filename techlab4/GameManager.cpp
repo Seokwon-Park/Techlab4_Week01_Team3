@@ -72,6 +72,8 @@ void GameManager::Init()
 		LoadTexture(Cracked.c_str(), ("Image/" + Cracked + ".png").c_str());
 	}
 
+	LoadTexture("BG", "Image/BG.jpg");
+
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
 	CurrentState->Init(*ObjRenderer);
@@ -116,6 +118,11 @@ void GameManager::Render(URenderer& renderer)
 	if (!CurrentState) return;
 
 	renderer.Prepare();
+
+	renderer.PrepareBGShader();
+
+	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GetTexture("BG"));
+
 	renderer.PrepareShader();
 
 	UParticleSystem::Render(renderer);
