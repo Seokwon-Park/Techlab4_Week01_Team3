@@ -8,19 +8,22 @@
 #include "Random.h"
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
-#include "GameManager.h"
-#include "EGameState.h"
+#include "Life.h"
 #include "BrickMap.h"
+#include "GameManager.h"
 
 class PlayState :
     public IGameState
 {
 public:
-	PrimitiveManager ballMng;
-	PrimitiveManager brickMng;
+	PrimitiveManager Manager;
+	std::vector<UBall*> Balls;
+	std::vector<UBrick*> Bricks;
+	std::vector<std::vector<ULife*>> Life;
 	UBar bar1, bar2;
-	APlayer player1, player2;
+	std::vector<APlayer*> Players;
 	BrickMap brickMap;
+
 
 
 	PlayState();
@@ -46,5 +49,7 @@ private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
 	float playerSpeed;
+
+	FTexture2D* result;
 };
 

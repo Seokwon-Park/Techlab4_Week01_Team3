@@ -3,6 +3,7 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <vector>
 
 class BrickMap
 {
@@ -18,7 +19,7 @@ class BrickMap
 		UBrick *GetBrick(int brickRow, int brickcol);
 		void EraseBrick(int brickRow, int brickCol);
 private:
-		UBrick** brickMat;
+		std::vector<UBrick*> brickMat;
 
 
 };

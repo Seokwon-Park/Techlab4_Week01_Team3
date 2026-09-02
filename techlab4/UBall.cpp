@@ -2,6 +2,7 @@
 #include "URenderer.h"
 #include "Bar.h"
 #include "UBrick.h"
+#include "Player.h"
 
 #include <iostream>
 
@@ -69,6 +70,7 @@ UBall::~UBall()
 
 void UBall::UpdatePrimitive(float t)
 {
+    if (State == EBallState::Wait) return;
     Location = Location + Velocity;
 
     if (bEnableRotation)
@@ -78,16 +80,16 @@ void UBall::UpdatePrimitive(float t)
 
     float restitution = 1.0f;
 
-    if (Location.x < leftBorder + Radius)
-    {
-        Location.x = leftBorder + Radius;
-        Velocity.x *= -restitution;
-    }
-    else if (Location.x > rightBorder - Radius)
-    {
-        Location.x = rightBorder - Radius;
-        Velocity.x *= -restitution;
-    }
+    //if (Location.x < leftBorder + Radius)
+    //{
+    //    Location.x = leftBorder + Radius;
+    //    Velocity.x *= -restitution;
+    //}
+    //else if (Location.x > rightBorder - Radius)
+    //{
+    //    Location.x = rightBorder - Radius;
+    //    Velocity.x *= -restitution;
+    //}
 
     if (Location.y > topBorder - Radius)
     {
@@ -104,11 +106,12 @@ void UBall::UpdatePrimitive(float t)
 void UBall::RenderPrimitive(URenderer& renderer)
 {
     renderer.UpdateConstant(Location, Rotation, Scale);
-    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, nullptr);
+    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, Texture);
 }
 
 bool UBall::HandleCollision(UPrimitive* other)
 {
+    if (State == EBallState::Wait) return false;
     if (UBall* otherBall = dynamic_cast<UBall*>(other))
     { 
         return (HandleCollisionWithBall(otherBall));
@@ -126,6 +129,7 @@ bool UBall::HandleCollision(UPrimitive* other)
 
 bool UBall::HandleCollisionWithBall(UBall* otherBall)
 {
+    if (otherBall->State == EBallState::Wait) return false;
     FVector delta = Location - otherBall->Location;
     float distSqr = LengthSqr(delta);
     float sumRadius = Radius + otherBall->Radius;

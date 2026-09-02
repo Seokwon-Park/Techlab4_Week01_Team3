@@ -2,6 +2,10 @@
 #include "UBall.h"
 #include "URenderer.h"
 
+#include "ParticleSystem.h"
+
+#include <iostream>
+
 
 UBrick::UBrick()
 {
@@ -47,6 +51,7 @@ UBrick::UBrick(const FVector& inLocation, float width, float height, int type)
 
 UBrick::~UBrick()
 {
+	UParticleSystem::SpawnBurst(Location, 15);
 }
 
 void UBrick::UpdatePrimitive(float t)
@@ -65,6 +70,7 @@ bool UBrick::HandleCollision(UPrimitive* other)
 	UBall* otherBall = dynamic_cast<UBall*>(other);
 	if (!otherBall) return false;
 	BrickLife--;
+	std::cout << "Block Life: " << BrickLife << '\n';
 	return true;
 }
 

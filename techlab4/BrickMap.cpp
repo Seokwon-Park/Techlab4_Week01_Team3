@@ -29,7 +29,8 @@ void BrickMap::LoadMap(std::string mapName)
 	}
 	file.clear();
 	file.seekg(0, std::ios::beg);
-	brickMat = new UBrick * [width * height];
+	//brickMat = new UBrick * [width * height];
+	brickMat.resize(width * height);
 	FVector brickStartLocation;
 	// TODO:: brick 크기 변할때 birck map 크기도 변해야함. 현재는 하드코딩
 	brickStartLocation.x = -width * 50.0f / 2.0f + (50.0f / 2.0f);
@@ -65,7 +66,8 @@ BrickMap::~BrickMap()
 	{
 		for (int j = 0; j < width; j++)
 		{
-			EraseBrick(i, j);
+			if (GetBrick(i, j))
+				EraseBrick(i, j);
 		}
 	}
 }
