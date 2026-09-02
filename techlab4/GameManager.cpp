@@ -73,7 +73,7 @@ void GameManager::Render()
 {
 	if (!CurrentState) return;
 
-	//CurrentState->Render();
+	CurrentState->Render(*ObjRenderer);
 }
 
 void GameManager::ChangeState(EGameState NewState)

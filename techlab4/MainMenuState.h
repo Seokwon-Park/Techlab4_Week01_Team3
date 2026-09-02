@@ -1,5 +1,8 @@
 ﻿#pragma once
 #include "IGameState.h"
+
+class WidgetBase;
+
 class MainMenuState :
     public IGameState
 {
@@ -19,5 +22,8 @@ public:
 	void Pause(bool pPause)override;
 
 	EGameState GetStateType() const override { return EGameState::MainMenu; }
+
+private:
+	WidgetBase* Widget;
 };
 

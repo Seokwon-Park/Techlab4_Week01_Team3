@@ -1,4 +1,4 @@
-#include "FTextRenderer.h"
+﻿#include "FTextRenderer.h"
 //#include <cstring>
 #include <vector>
 #include <cstdio>
@@ -59,6 +59,9 @@ bool FTextRenderer::Initialize(
     {
         return false;
     }
+
+    Device = device;
+    DeviceContext = context;
 
 
     D3D11_BUFFER_DESC bufferDesc{};

@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "IGameState.h"
 
+class URenderer;
+
 class GameOverState :
     public IGameState
 {

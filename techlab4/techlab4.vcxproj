@@ -111,7 +111,8 @@
       <AdditionalLibraryDirectories>$(SolutionDir)techlab4\ThirdParty\FMOD\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmodL.dll" "$(TargetDir)"</Command>
+      <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmodL.dll" "$(TargetDir)"
+xcopy /Y /E /I "$(ProjectDir)Resource" "$(OutDir)Resource\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -138,6 +139,7 @@
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="FFont.h" />
     <ClInclude Include="FGame.h" />
+    <ClInclude Include="FontManager.h" />
     <ClInclude Include="FTextBuffer.h" />
     <ClInclude Include="FTextRenderer.h" />
     <ClInclude Include="Bar.h" />
@@ -172,10 +174,13 @@
     <ClInclude Include="UBrick.h" />
     <ClInclude Include="UPrimitive.h" />
     <ClInclude Include="URenderer.h" />
+    <ClInclude Include="Util.h" />
+    <ClInclude Include="WidgetBase.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FFont.cpp" />
     <ClCompile Include="FGame.cpp" />
+    <ClCompile Include="FontManager.cpp" />
     <ClCompile Include="FTextBuffer.cpp" />
     <ClCompile Include="FTextRenderer.cpp" />
     <ClCompile Include="AudioClip.cpp" />
@@ -204,6 +209,7 @@
     <ClCompile Include="UBall.cpp" />
     <ClCompile Include="UBrick.cpp" />
     <ClCompile Include="URenderer.cpp" />
+    <ClCompile Include="WidgetBase.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="FontShader.hlsl">

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <d3d11.h>
 #include <string>
@@ -39,6 +39,9 @@ public:
 
     // Index 개수
     UINT GetIndexCount() const;
+
+    //TextBuffer Clear
+    void ClearBuffer();
 
 
 private:

@@ -1,4 +1,4 @@
-#include "FFont.h"
+﻿#include "FFont.h"
 
 
 #include <fstream>
@@ -42,7 +42,6 @@ bool FFont::LoadFromFile(const std::string& filePath)
 
         return false;
     }
-
 
     Fonts.clear();
 

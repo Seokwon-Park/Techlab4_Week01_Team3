@@ -1,1 +1,38 @@
 ﻿#include "TextBlock.h"
+#include "FTextBuffer.h"
+#include "FFont.h"
+#include <d3d11.h>
+#include <DirectXMath.h>
+#include <string>
+
+TextBlock::~TextBlock()
+{
+	if (TextBuffer)
+	{
+		delete TextBuffer;
+		TextBuffer = nullptr;
+	}
+}
+
+void TextBlock::CreateTextBuffer(ID3D11Device * device, const FFont * font, const std::string & text, float posx, float posy)
+{
+	if (TextBuffer)
+	{
+		//존재한다면 초기화
+		TextBuffer->ClearBuffer();
+	}
+
+	TextBuffer = new FTextBuffer();
+	//버퍼 생성
+	TextBuffer->Create(device,
+					   *font,
+					   text,
+					   posx, posy);
+
+
+}
+
+FTextBuffer* TextBlock::GetTextBuffer()
+{
+	return TextBuffer;
+}

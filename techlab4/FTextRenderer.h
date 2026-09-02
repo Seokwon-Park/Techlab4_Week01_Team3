@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <d3d11.h>
 #include <DirectXMath.h>
@@ -55,6 +55,9 @@ public:
 
     void Release();
 
+    ID3D11Device* GetDevice()const { return Device; }
+    ID3D11DeviceContext* GetDeviceContext()const { return DeviceContext; }
+
 
 private:
 
@@ -92,5 +95,6 @@ private:
     // 글자 배경 투명 처리
     ID3D11BlendState* BlendState;
 
-   
+    ID3D11Device* Device;
+    ID3D11DeviceContext* DeviceContext;
 };

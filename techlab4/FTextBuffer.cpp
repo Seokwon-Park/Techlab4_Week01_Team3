@@ -1,4 +1,4 @@
-#include "FTextBuffer.h"
+﻿#include "FTextBuffer.h"
 
 FTextBuffer::FTextBuffer()
     : VertexBuffer(nullptr)
@@ -166,6 +166,21 @@ void FTextBuffer::Bind(
 UINT FTextBuffer::GetIndexCount() const
 {
     return IndexCount;
+}
+
+void FTextBuffer::ClearBuffer()
+{
+    if (VertexBuffer)
+    {
+        VertexBuffer->Release();
+        VertexBuffer = nullptr;
+    }
+
+    if (IndexBuffer)
+    {
+        IndexBuffer->Release();
+        IndexBuffer = nullptr;
+    }
 }
 
 void FTextBuffer::Release()

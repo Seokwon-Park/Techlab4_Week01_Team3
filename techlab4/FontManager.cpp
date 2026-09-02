@@ -7,21 +7,29 @@
 #include <string>
 #include <filesystem>
 
+#include <d3d11.h>
+#include <DirectXMath.h>
+
+FontManager::~FontManager()
+{
+	if (FontData)
+	{
+		delete FontData;
+		FontData = nullptr;
+	}
+}
 
 void FontManager::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceContext, int ScreenWidth, int ScreenHeight)
 {
-	assert(Font != nullptr);
-
 	std::string ExeFilePath = GetExeDirectory();
 	FntFilePath = ExeFilePath + FntFilePath;
 
 	//fnt 파일 로드
-	Font->LoadFromFile(FntFilePath);
+	FontData = new FFont();
+	FontData->LoadFromFile(FntFilePath);
 
 	/*Font->LoadFromFile(
 		"./Resource/Text/TestFont.fnt");*/
-
-    assert(TextRenderer != nullptr);
 
 	std::string Tfilepath = ExeFilePath + SingleFontTextureFilePath;
 	std::filesystem::path p(Tfilepath);
@@ -44,6 +52,10 @@ void FontManager::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceCo
 		ScreenHeight);
 }
 
+void FontManager::Render(ID3D11DeviceContext* deviceContext)
+{
+}
+
 void FontManager::SetTextRenderer(FTextRenderer* pTextRenderer)
 {
 	if (pTextRenderer == nullptr) return;
@@ -59,3 +71,15 @@ void FontManager::SetSingleFontTextureFilePath(const std::string& pPath)
 {
 	SingleFontTextureFilePath = pPath;
 }
+
+FFont* FontManager::GetFontData() const
+{
+	return FontData;
+}
+
+FTextRenderer* FontManager::GetTextRenderer() const
+{
+	return TextRenderer;
+}
+
+

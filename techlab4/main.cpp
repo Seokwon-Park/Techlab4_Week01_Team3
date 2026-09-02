@@ -24,6 +24,7 @@
 #include "FGame.h"
 
 #include "GameManager.h"
+#include "FontManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -150,9 +151,20 @@ int main()
 	/*FTextRenderer textRenderer;
 	textRenderer.Initialize(renderer.GetDevice(), renderer.GetDeviceContext(), (float)width, (float)height);*/
 
+    //Font Manager 초기화
+    ID3D11Device* TempDevice = renderer.GetDevice();
+    ID3D11DeviceContext* TempDeviceContext = renderer.GetDeviceContext();
+
+    //텍스트 렌더러
+    FTextRenderer TextRenderer;
+    FontManager::GetInstance().SetTextRenderer(&TextRenderer);
+    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\TestFont.fnt");
+    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\TestFont_0.tga");
+    FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, width, height);
+
 
     ////////////////////////////////////////////////////////////////////
-    FGame FontManager;
+    /*FGame FontManager;
 
     if (!FontManager.Initialize(
         renderer.GetDevice(),
@@ -166,16 +178,14 @@ int main()
         );
 
         return -1;
-    }
-    renderer.Prepare();
+    }*/
+    //renderer.Prepare();
 
-	FontManager.Initialize(renderer.GetDevice(), renderer.GetDeviceContext());
+	/*FontManager.Initialize(renderer.GetDevice(), renderer.GetDeviceContext());*/
 	
     ////////////////////////////////////////////////////////////////////////////////
 
     //renderer에서 아래 항목들을 가져와 TextRenderer에 넣어주기.
-    ID3D11Device* TempDevice = renderer.GetDevice();
-    ID3D11DeviceContext* TempDeviceContext = renderer.GetDeviceContext();
     IDXGISwapChain* TempSwapChain = renderer.GetSwapChain();
     ID3D11Texture2D* TempFrameBuffer = renderer.GetFrameBuffer();
     ID3D11RenderTargetView* TempFrameBufferRTV = renderer.GetFrameBufferRTV();
@@ -282,7 +292,8 @@ int main()
         //////////////////////////////////////////////////////////////////////////////////
 
         int currentCount = ballMng.Size;
-        FontManager.Render(renderer.GetDeviceContext());
+        
+
         //// 볼 추가 및 제거
         //while (currentCount < TargetBallCount)
         //{
@@ -389,6 +400,7 @@ int main()
         //게임 매니저 업데이트
         //Update(t)의 델타 타임은 임시로 0이라고 함.
         GameManager::GetInstance().Update(0);
+        GameManager::GetInstance().Render();
 
 
         // 렌더링
