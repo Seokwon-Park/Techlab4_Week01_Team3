@@ -70,7 +70,7 @@ void UAudioSystem::Update()
 	}
 }
 
-void UAudioSystem::PlaySFX(const UAudioClip* SFXClip, bool bLoop, int LoopCount)
+void UAudioSystem::PlaySFX(const FAudioClip* SFXClip, bool bLoop, int LoopCount)
 {
 	if (!Instance) return;
 	if (!Instance->SFXGroup) return;
@@ -100,7 +100,7 @@ void UAudioSystem::PlaySFX(const std::string_view SFXName, bool bLoop, int LoopC
 	}
 }
 
-void UAudioSystem::PlayBGM(const UAudioClip* BGMClip)
+void UAudioSystem::PlayBGM(const FAudioClip* BGMClip)
 {
 	if (!Instance) return;
 	bool bIsPlaying = false;
@@ -159,7 +159,7 @@ void UAudioSystem::SetSFXVolume(float Volume)
 	Instance->SFXGroup->setVolume(Volume);
 }
 
-UAudioClip* UAudioSystem::CreateAudioClip(const std::string_view& FilePath, const std::string_view& Name)
+FAudioClip* UAudioSystem::CreateAudioClip(const std::string_view& FilePath, const std::string_view& Name)
 {
 	if (!Instance)
 		return nullptr;
@@ -173,7 +173,7 @@ UAudioClip* UAudioSystem::CreateAudioClip(const std::string_view& FilePath, cons
 		std::cout << "AudioClip with name " << Name << " already exist and will be overwritten.\n";
 	}
 
-	auto Clip = std::make_unique<UAudioClip>();
+	auto Clip = std::make_unique<FAudioClip>();
 
 	FMOD_RESULT Result =
 		system->createSound(
@@ -189,7 +189,7 @@ UAudioClip* UAudioSystem::CreateAudioClip(const std::string_view& FilePath, cons
 		return nullptr;
 	}
 
-	UAudioClip* ResultClip = Clip.get();
+	FAudioClip* ResultClip = Clip.get();
 
 	Instance->AudioClips[std::string(Name)] = std::move(Clip);
 

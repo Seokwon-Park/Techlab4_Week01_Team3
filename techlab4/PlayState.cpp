@@ -1,6 +1,7 @@
 ﻿#include "PlayState.h"
 
 #include <iostream>
+#include "AudioSystem.h"
 
 PlayState::PlayState()
 {
@@ -14,6 +15,35 @@ void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
 
+	UAudioSystem::PlayBGM(GameManager::GetAudioClip("BGM"));
+	UAudioSystem::SetBGMVolume(0.1f);
+
+	std::vector<std::string> BrickColors =
+	{
+		"Brown",
+		"Blue",
+		"Cyan",
+		"Gray",
+		"Green",
+		"Lime",
+		"Orange",
+		"Purple",
+		"Red",
+		"Yellow"
+	};
+
+	Colors.resize(BrickColors.size());
+	for (int i = 0; i < BrickColors.size(); i++)
+	{
+		Colors[i] = GameManager::GetTexture(BrickColors[i].c_str());
+	}
+
+
+	CrackedColors.resize(BrickColors.size());
+	for (int i = 0; i < BrickColors.size(); i++)
+	{
+		CrackedColors[i] = GameManager::GetTexture(("Cracked" + BrickColors[i]).c_str());
+	}
 
 	Manager.Init(1000);
 
@@ -86,8 +116,8 @@ void PlayState::Init(URenderer& renderer)
 			UBrick* brick = brickMap.GetBrick(brickMapRow, brickMapCol);
 			if (brick)
 			{
-				brick->SetTexture(GameManager::GetTexture("brick_red_normal"));
-				brick->SetCracked(GameManager::GetTexture("brick_red_cracked"));
+				brick->SetTexture(Colors[brick->Type % Colors.size()]);
+				brick->SetCracked(CrackedColors[brick->Type % CrackedColors.size()]);
 				Manager.Add(brick);
 			}
 		}
@@ -109,7 +139,7 @@ void PlayState::Update(float t)
 			return;
 		}
 		player->Update(t);
-		
+
 	}
 
 	// 충돌 업데이트
@@ -185,6 +215,7 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
+	UAudioSystem::StopBGM();
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{

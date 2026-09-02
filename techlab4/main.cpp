@@ -158,11 +158,12 @@ int main()
     LARGE_INTEGER frequency, startTime, endTime;
     QueryPerformanceFrequency(&frequency);
     
-    gm.Init();
 
     URandom::Init();
     UAudioSystem::Init();
     UParticleSystem::Init();
+
+    gm.Init();
 
     while (bIsExit == false)
     {
