@@ -57,34 +57,35 @@ void MainMenuState::Init()
         return;
     }
 
-    // 왼쪽의 검은색 사각형
-    BlackRect.Create(
-        device,
-        0.0f,  // X
-        0.0f,     // Y
-        -0.5f,  //z
-        250.0f,   // 가로
-        150.0f,   // 세로
-        DirectX::XMFLOAT4(
-            0.0f,
-            0.0f,
-            0.0f,
-            1.0f
-        )
-    );
+   
 
     // 오른쪽의 흰색 사각형
     WhiteRect.Create(
         device,
-        0.0f,   // X
-        0.0f,// Y
-		-1.0f,//z
-        300.0f,   // 가로
-        200.0f,   // 세로
+        55.0f,   // X
+        -15.0f,// Y
+		0.7f,//z
+        110.0f,   // 가로
+        50.0f,   // 세로
         DirectX::XMFLOAT4(
             1.0f,
             1.0f,
             1.0f,
+            1.0f
+        )
+    );
+    // 왼쪽의 검은색 사각형
+    BlackRect.Create(
+        device,
+        55.0f,  // X
+        -15.0f,     // Y
+        0.3f,  //z
+        105.0f,   // 가로
+        43.0f,   // 세로
+        DirectX::XMFLOAT4(
+            0.0f,
+            0.0f,
+            0.0f,
             1.0f
         )
     );
@@ -137,16 +138,15 @@ void MainMenuState::Update(float t)
         }
 
         // 1. 사각형을 먼저 그린다.
-        RectRenderer.Render(
-            context,
-            BlackRect
-        );
-
-        RectRenderer.Render(
+           RectRenderer.Render(
             context,
             WhiteRect
         );
 
+        RectRenderer.Render(
+            context,
+            BlackRect
+        );
 
 	//위젯에 렌더 전달
 	Widget->Render(FontManager::GetInstance().GetTextRenderer());
