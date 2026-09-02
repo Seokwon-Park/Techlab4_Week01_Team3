@@ -106,7 +106,7 @@ void UBall::UpdatePrimitive(float t)
 void UBall::RenderPrimitive(URenderer& renderer)
 {
     renderer.UpdateConstant(Location, Rotation, Scale);
-    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, nullptr);
+    renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, Texture);
 }
 
 bool UBall::HandleCollision(UPrimitive* other)
@@ -176,7 +176,7 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
     float distSqr = LengthSqr(delta);
     if (distSqr <= Radius * Radius)
     {
-        std::cout << "Ball collided with bar!" << std::endl;
+        //std::cout << "Ball collided with bar!" << std::endl;
         float dist = sqrtf(distSqr);
 		if (dist < 0.0001f) return false;
         FVector normal = delta / dist;
@@ -204,7 +204,7 @@ bool UBall::HandleCollisionWithBrick(UBrick* brick)
 	float distSqr = LengthSqr(delta);
     if (distSqr <= Radius * Radius)
     {
-		std::cout << "Ball collided with Brick!"<<brick->BrickLife << std::endl;
+		//std::cout << "Ball collided with Brick!"<<brick->BrickLife << std::endl;
 		float dist = sqrtf(distSqr);
         if (dist < 0.0001f) return false;
 		FVector normal = delta / dist;

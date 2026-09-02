@@ -21,7 +21,7 @@ public:
 	float Height = 100.0f;
 	FVector Scale = FVector(Width, Height, 1.0f);
 
-	FTexture2D* Texture = nullptr;
+
 
 	float MaxX;
 	float MinX;

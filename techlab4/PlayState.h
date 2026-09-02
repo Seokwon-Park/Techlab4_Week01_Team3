@@ -9,6 +9,8 @@
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
 #include "Life.h"
+#include "BrickMap.h"
+#include "GameManager.h"
 
 class PlayState :
     public IGameState
@@ -20,6 +22,8 @@ public:
 	std::vector<std::vector<ULife*>> Life;
 	UBar bar1, bar2;
 	std::vector<APlayer*> Players;
+	BrickMap brickMap;
+
 
 
 	PlayState();
@@ -45,5 +49,7 @@ private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
 	float playerSpeed;
+
+	FTexture2D* result;
 };
 

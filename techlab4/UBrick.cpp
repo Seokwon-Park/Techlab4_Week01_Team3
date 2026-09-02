@@ -4,6 +4,8 @@
 
 #include "ParticleSystem.h"
 
+#include <iostream>
+
 
 UBrick::UBrick()
 {
@@ -68,6 +70,7 @@ bool UBrick::HandleCollision(UPrimitive* other)
 	UBall* otherBall = dynamic_cast<UBall*>(other);
 	if (!otherBall) return false;
 	BrickLife--;
+	std::cout << "Block Life: " << BrickLife << '\n';
 	return true;
 }
 

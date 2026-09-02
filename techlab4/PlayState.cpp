@@ -1,6 +1,4 @@
 ﻿#include "PlayState.h"
-#include "GameManager.h"
-#include "EGameState.h"
 
 #include <iostream>
 
@@ -19,13 +17,16 @@ void PlayState::Init(URenderer& renderer)
 	FTexture2DData data;
 	data.LoadFromFile("brick.jpg");
 
-	auto result = renderer.CreateTexture2D(data);
+	result = renderer.CreateTexture2D(data);
 
 	Manager.Init(1000);
 
 	bool blsExit = false;
 	bool bEnableGravity = false;
+	brickMap.LoadMap("map1.txt");
 	playerSpeed = 1000.0f;
+
+	
 
 	Players.resize(2);
 	Players[0] = new APlayer();
@@ -53,6 +54,8 @@ void PlayState::Init(URenderer& renderer)
 	Balls[0] = new UBall({ -600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
 	Balls[1] = new UBall({ 600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
 
+	Balls[0]->SetTexture(result);
+
 	for (UBall* Ball : Balls)
 	{
 		Manager.Add(Ball);
@@ -74,14 +77,23 @@ void PlayState::Init(URenderer& renderer)
 
 	Bricks.resize(20);
 	//TODO:: 맵 추가후 벽돌맵 하드코딩 수정
-	for (int i = 0; i < 4; ++i)
+	//for (int i = 0; i < 4; ++i)
+	//{
+	//	for (int j = 0; j < 5; j++)
+	//	{
+	//		float x = -200.0f + j * 100.0f;
+	//		float y = -300.0f + i * 150.0f;
+	//		Bricks[i * 5 + j] = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
+	//		Manager.Add(Bricks[i * 5 + j]);
+	//	}
+	//}
+	for (int brickMapRow = 0; brickMapRow < brickMap.height; ++brickMapRow)
 	{
-		for (int j = 0; j < 5; j++)
+		for (int brickMapCol = 0; brickMapCol < brickMap.width; ++brickMapCol)
 		{
-			float x = -200.0f + j * 100.0f;
-			float y = -300.0f + i * 150.0f;
-			Bricks[i * 5 + j] = new UBrick({ x, y, 0.0f }, 50.0f, 100.0f, 3);
-			Manager.Add(Bricks[i * 5 + j]);
+			UBrick* brick = brickMap.GetBrick(brickMapRow, brickMapCol);
+			if (brick)
+				Manager.Add(brick);
 		}
 	}
 }
@@ -107,16 +119,28 @@ void PlayState::Update(float t)
 		}
 	}
 
-	for (int i = 0; i < Bricks.size(); ++i)
+	for (int i = 0; i < brickMap.height; i++)
 	{
-		if (Bricks[i] && Bricks[i]->BrickLife <= 0)
+		for (int j = 0; j < brickMap.width; j++)
 		{
-			Manager.RemovePrimitive(Bricks[i]->GetHandle());
-			delete Bricks[i];
-			Bricks[i] = nullptr;
-			i--;
+			UBrick* brick = brickMap.GetBrick(i, j);
+			if (brick && brick->BrickLife <= 0)
+			{
+				Manager.RemovePrimitive(brick->GetHandle());
+				brickMap.EraseBrick(i, j);
+			}
 		}
 	}
+
+	//for (int i = 0; i < Bricks.size(); ++i)
+	//{
+	//	if (Bricks[i] && Bricks[i]->BrickLife <= 0)
+	//	{
+	//		delete Bricks[i];
+	//		Bricks[i] = nullptr;
+	//		i--;
+	//	}
+	//}
 
 	for (int i = 0; i < Balls.size(); ++i)
 	{
@@ -160,6 +184,7 @@ void PlayState::Render(URenderer& renderer)
 
 void PlayState::Exit()
 {
+	delete result;
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{
