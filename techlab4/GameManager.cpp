@@ -74,8 +74,13 @@ void GameManager::Init()
 
 	LoadTexture("BG", "Image/BG.jpg");
 
-	auto bgm = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
-	Sounds["BGM"] = bgm;
+	
+	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
+	Sounds["BallBrick"] = UAudioSystem::CreateAudioClip("Audio/BallBrick.wav", "BallBrick");
+	Sounds["BallDead"] = UAudioSystem::CreateAudioClip("Audio/BallDead.wav", "BallDead");
+	Sounds["BarBall"] = UAudioSystem::CreateAudioClip("Audio/BarBall.wav", "BarBall");
+	Sounds["KingDead"] = UAudioSystem::CreateAudioClip("Audio/KingDead.wav", "KingDead");
+	Sounds["PlayerDamage"] = UAudioSystem::CreateAudioClip("Audio/PlayerDamage.wav", "PlayerDamage");
 
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();

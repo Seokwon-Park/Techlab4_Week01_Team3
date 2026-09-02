@@ -5,6 +5,8 @@
 #include "Player.h"
 #include "Config.h"
 
+#include "AudioSystem.h"
+
 #include <iostream>
 
 int UBall::TotalNumBalls = 0;
@@ -71,7 +73,7 @@ UBall::~UBall()
 void UBall::UpdatePrimitive(float t)
 {
     if (State == EBallState::Wait) return;
-    Location = Location + Velocity;
+    Location = Location + Velocity * t;
 
     if (bEnableRotation)
     {
@@ -191,6 +193,8 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
         }
         SetBallOwner(bar->Owner);
         bar->HandleCollision(this);
+
+        UAudioSystem::PlaySFX("BarBall");
         return true;
     }
     else
@@ -219,6 +223,8 @@ bool UBall::HandleCollisionWithBrick(UBrick* brick)
             Velocity = Velocity - normal * (1.0f + e) * velAlongNormal;
         }
 		brick->HandleCollision(this);
+
+        UAudioSystem::PlaySFX("BallBrick");
         return true;
     }
     else
