@@ -46,7 +46,12 @@ void PlayState::Init(URenderer& renderer)
 
 	bool blsExit = false;
 	bool bEnableGravity = false;
-	brickMap.LoadMap("map1.txt");
+
+
+	int randomMapidx = URandom::GetInt(1, 5);
+	std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
+	brickMap.LoadMap(mapName);
+
 
 	Players.resize(2);
 	Players[0] = new APlayer();
