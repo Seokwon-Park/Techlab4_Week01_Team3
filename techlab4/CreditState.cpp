@@ -33,7 +33,7 @@ void CreditState::Init(URenderer& renderer)
 		{L"박석원", -50, 100, 0.f, 0.f, 1.5f},
 		{L"박서진", -50, 0, 0.f, 0.f, 1.5f},
 		{L"조영호", -50, -100, 0.f, 0.f, 1.5f},
-		{L"조혁", -50, -200, 0.f, 0.f, 1.5f}, 
+		{L"조 혁", -50, -200, 0.f, 0.f, 1.5f}, 
 	};
 
 	Widget->Init(CreditData);
