@@ -20,8 +20,7 @@
 #include "AudioSystem.h"
 #include "ParticleSystem.h"
 #include "GameManager.h"
-
-#include "GameManager.h"
+#include "Config.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -107,9 +106,6 @@ int main()
 
     RegisterClass(&wc);
 
-    const int width = 1600;
-    const int height = 900;
-
     // 2. Window 생성
     HWND hWnd = CreateWindowEx(
         0,
@@ -118,8 +114,8 @@ int main()
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
-        width,
-        height,
+        Config::Window::windowWidth,
+        Config::Window::windowHeight,
         nullptr,
         nullptr,
         hInstance,
@@ -140,7 +136,7 @@ int main()
     renderer.CreateProjectionBuffer();
     renderer.CreateSphereBuffer();
     renderer.CreateQuadBuffer();
-    renderer.UpdateProjection(height, (float)width / (float)height);
+    renderer.UpdateProjection(Config::Window::windowHeight, (float)Config::Window::windowWidth / (float)Config::Window::windowHeight);
 
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
