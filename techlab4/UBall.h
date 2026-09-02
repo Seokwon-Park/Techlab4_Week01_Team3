@@ -51,9 +51,10 @@ public:
 	bool HandleCollisionWithBrick(UBrick* brick);
 
     inline void SetState(EBallState InState) { State = InState; }
-
+    void SetBallOwner(APlayer* player) { BallOwner = player; }
+    APlayer* GetBallOwner() { return BallOwner; }
 private:
-    APlayer* LastHit = nullptr;
+    APlayer* BallOwner = nullptr;
 
     EBallState State = EBallState::Play;
 

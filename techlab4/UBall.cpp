@@ -42,10 +42,9 @@ UBall::UBall(const FVector& inLocation, const FVector& inVelocity)
     Radius = Config::Ball::ballRadius;
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
-    float range = 0.8f;
 	Location = inLocation;
 
-    float speed = 10.0f;
+    float speed = Config::Ball::ballSpeed;
     Velocity.x = inVelocity.x * speed;
     Velocity.y = inVelocity.y * speed;
     Velocity.z = 0.0f;
@@ -190,6 +189,7 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
             float e = 1.0f;
             Velocity = Velocity - normal * (1.0f + e) * velAlongNormal;
         }
+        SetBallOwner(bar->Owner);
         bar->HandleCollision(this);
         return true;
     }

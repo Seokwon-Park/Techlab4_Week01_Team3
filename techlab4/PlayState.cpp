@@ -32,7 +32,7 @@ void PlayState::Init(URenderer& renderer)
 	Setting.Speed = playerSpeed;
 	Setting.StartLoc = FVector(-700.0f, 0.0f, 0.0f);
 	Setting.PlayerID = 1;
-	Setting.HP = 5;
+	Setting.HP = Config::Player::playerLife;
 	Players[0]->Init(Setting);
 
 	Setting.UpKey = EKeyCode::Up;
@@ -41,12 +41,15 @@ void PlayState::Init(URenderer& renderer)
 	Setting.Speed = playerSpeed;
 	Setting.StartLoc = FVector(700.0f, 0.0f, 0.0f);
 	Setting.PlayerID = -1;
-	Setting.HP = 5;
+	Setting.HP = Config::Player::playerLife;
 	Players[1]->Init(Setting);
 
 	Balls.resize(2);
 	Balls[0] = new UBall({ -600.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f });
 	Balls[1] = new UBall({ 600.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, 0.0f });
+
+	Players[0]->ResetBall(Balls[0]);
+	Players[1]->ResetBall(Balls[1]);
 
 	for (UBall* Ball : Balls)
 	{
@@ -122,6 +125,21 @@ void PlayState::Update(float t)
 			if (brick && brick->BrickLife <= 0)
 			{
 				Manager.RemovePrimitive(brick->GetHandle());
+				if (brick->Type == 5)
+				{
+					//TODO:: king brick 파rhl 또는 메시지 띄우기 후에 입력 받아서 state 변환
+					std::cout << "King is Dead" << std::endl;
+					//TODO:: GAMEOVER 띄워주기
+					for (UBall* ball : Balls)
+					{
+						ball->Velocity = 0.0f;
+					}
+					for (APlayer* player : Players)
+					{
+						player->SetBarSpeed(0.0f);
+					}
+					std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID()<< std::endl;
+				}
 				brickMap.EraseBrick(i, j);
 			}
 		}
@@ -157,9 +175,6 @@ void PlayState::Update(float t)
 			Players[1]->ResetBall(Ball);
 		}
 	}
-
-
-
 }
 
 void PlayState::Render(URenderer& renderer)
@@ -196,4 +211,3 @@ void PlayState::CallChangeState()
 	//게임 오버로 스테이트를 바꾸는 호출 방법
 	GameManager::GetInstance().ChangeState(EGameState::GameOver);
 }
-

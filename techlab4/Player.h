@@ -42,6 +42,7 @@ public:
 	inline void DoDamage(int Damage) { HP -= Damage; };
 	inline int GetPlayerID() const { return PlayerID; };
 	inline int GetHP() const { return HP; };
+	inline void SetBarSpeed(float barSpeed) { Speed = barSpeed; };
 
 	inline UPrimitive* GetPrimitive() const { return bar; }
 

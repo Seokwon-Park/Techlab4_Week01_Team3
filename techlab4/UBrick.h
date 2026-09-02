@@ -3,6 +3,8 @@
 #include "UPrimitive.h"
 #include <cstdlib>
 #include <cmath>
+
+class APlayer;
 class UBrick : public UPrimitive
 {
 public:
@@ -12,6 +14,8 @@ public:
     FVector Scale;
     float Width;
     float Height;
+
+    APlayer* LastHitPlayer;
 
     int BrickLife;
     int Type;
