@@ -44,6 +44,8 @@ public:
 	void CallChangeState();
 
 	EGameState GetStateType() const override { return EGameState::Playing; }
+	void KingDead(UBrick* brick);
+	void GameOver();
 
 private:
 	//Update, Render 정지를 위해

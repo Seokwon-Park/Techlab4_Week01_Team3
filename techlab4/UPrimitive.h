@@ -22,5 +22,5 @@ protected:
 	FTexture2D* Texture = nullptr;
 
 private:
-	int Handle = 0;
+	int Handle = -1;
 };

@@ -1,4 +1,5 @@
 ﻿#include "PlayState.h"
+#include"Input.h"
 
 #include <iostream>
 
@@ -99,6 +100,12 @@ void PlayState::Init(URenderer& renderer)
 
 void PlayState::Update(float t)
 {
+	if (FInput::IsKeyPressed(EKeyCode::Num0))
+	{
+		GameOver();
+		return;
+	}
+
 	for (int i = 0; i < Manager.Size; ++i)
 	{
 		Manager.Data[i]->UpdatePrimitive(t);
@@ -134,20 +141,11 @@ void PlayState::Update(float t)
 				Manager.RemovePrimitive(brick->GetHandle());
 				if (brick->Type == 5)
 				{
-					//TODO:: king brick 파rhl 또는 메시지 띄우기 후에 입력 받아서 state 변환
-					std::cout << "King is Dead" << std::endl;
-					//TODO:: GAMEOVER 띄워주기
-					for (UBall* ball : Balls)
-					{
-						ball->Velocity = 0.0f;
-					}
-					for (APlayer* player : Players)
-					{
-						player->SetBarSpeed(0.0f);
-					}
-					std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID()<< std::endl;
+					KingDead(brick);
+					break;
 				}
-				brickMap.EraseBrick(i, j);
+				else
+					brickMap.EraseBrick(i, j);
 			}
 		}
 	}
@@ -217,4 +215,37 @@ void PlayState::CallChangeState()
 {
 	//게임 오버로 스테이트를 바꾸는 호출 방법
 	GameManager::GetInstance().ChangeState(EGameState::GameOver);
+}
+
+void PlayState::KingDead(UBrick* brick)
+{
+	//TODO:: king brick 파괴 또는 메시지 띄우기 후에 입력 받아서 state 변환
+	std::cout << "King is Dead" << std::endl;
+	//TODO:: GAMEOVER 띄워주기
+
+	GameOver();
+	std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID() << std::endl;
+}
+
+void PlayState::GameOver()
+{
+	for (UBall* ball : Balls)
+	{
+		ball->Velocity = 0.0f;
+	}
+	for (APlayer* player : Players)
+	{
+		player->SetBarSpeed(0.0f);
+	}
+	for (int i = 0; i < brickMap.height; i++)
+	{
+		for (int j = 0; j < brickMap.width; j++)
+		{
+			if (UBrick* brick = brickMap.GetBrick(i, j))
+			{
+				Manager.RemovePrimitive(brick->GetHandle());
+				brickMap.EraseBrick(i, j);
+			}
+		}
+	}
 }
