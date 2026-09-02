@@ -2,6 +2,7 @@
 #include "IGameState.h"
 
 class WidgetBase;
+class URenderer;
 
 class MainMenuState :
     public IGameState

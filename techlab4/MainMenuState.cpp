@@ -29,7 +29,8 @@ void MainMenuState::Init()
 	std::vector<TextBlockData> MainMenuData = {
 		{"Test", 0, 0},
 		{"Test1", 0, -100},
-		{"Test2", 0, 100}
+		{"Test2", 0, 100},
+		{">", -100, 0},
 	};
 
 	Widget->Init(MainMenuData);

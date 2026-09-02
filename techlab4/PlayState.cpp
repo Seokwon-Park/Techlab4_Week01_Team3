@@ -1,6 +1,8 @@
 ﻿#include "PlayState.h"
 #include "GameManager.h"
 #include "EGameState.h"
+#include "WidgetBase.h"
+#include "FontManager.h"
 
 #include <iostream>
 
@@ -13,6 +15,14 @@ PlayState::~PlayState()
 void PlayState::Init()
 {
 	std::cout << "this is PlayStae" << std::endl;
+
+	Widget = new WidgetBase();
+
+	std::vector<TextBlockData> PlayStateData = {
+		{"Play State", 0, 400},
+	};
+
+	Widget->Init(PlayStateData);
 }
 
 void PlayState::Update(float t)
@@ -20,6 +30,10 @@ void PlayState::Update(float t)
 
 void PlayState::Render(URenderer & renderer)
 {
+	if (!Widget) return;
+
+	//위젯에 렌더 전달
+	Widget->Render(FontManager::GetInstance().GetTextRenderer());
 }
 
 void PlayState::Exit()
