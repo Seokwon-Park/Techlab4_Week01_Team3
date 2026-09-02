@@ -70,10 +70,10 @@ void MainMenuState::Init()
     // 오른쪽의 흰색 사각형
     WhiteRect.Create(
         device,
-        55.0f,   // X
-        -15.0f,// Y
+        12.0f,   // X
+        85.0f,// Y
 		0.7f,//z
-        110.0f,   // 가로
+        140.0f,   // 가로
         50.0f,   // 세로
         DirectX::XMFLOAT4(
             1.0f,
@@ -85,10 +85,10 @@ void MainMenuState::Init()
     // 왼쪽의 검은색 사각형
     BlackRect.Create(
         device,
-        55.0f,  // X
-        -15.0f,     // Y
+        12.0f,  // X
+        85.0f,     // Y
         0.3f,  //z
-        105.0f,   // 가로
+        135.0f,   // 가로
         43.0f,   // 세로
         DirectX::XMFLOAT4(
             0.0f,
