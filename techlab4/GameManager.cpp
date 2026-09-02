@@ -64,6 +64,8 @@ void GameManager::Update(float t)
 		ChangeState(EGameState::Credit);
 	}
 	
+	UParticleSystem::Update(t);
+	UAudioSystem::Update();
 
 	//현재 스테이트를 업데이트한다.
 	CurrentState->Update(t);
@@ -73,6 +75,8 @@ void GameManager::Update(float t)
 void GameManager::Render(URenderer& renderer)
 {
 	if (!CurrentState) return;
+
+	UParticleSystem::Render(renderer);
 
 	CurrentState->Render(renderer);
 }

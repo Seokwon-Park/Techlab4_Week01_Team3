@@ -154,6 +154,7 @@
     <ClInclude Include="Imgui\imstb_truetype.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="KeyCode.h" />
+    <ClInclude Include="Life.h" />
     <ClInclude Include="MainMenuState.h" />
     <ClInclude Include="MouseButton.h" />
     <ClInclude Include="ParticleSystem.h" />
@@ -185,6 +186,7 @@
     <ClCompile Include="Imgui\imgui_tables.cpp" />
     <ClCompile Include="Imgui\imgui_widgets.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Life.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainMenuState.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
