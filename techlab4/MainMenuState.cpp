@@ -13,7 +13,7 @@
 #include <string>
 #include "URenderer.h"
 #include "GameManager.h"
-#include "Input.h"
+
 
 	MainMenuState::MainMenuState()
 {
@@ -37,8 +37,8 @@ void MainMenuState::Init(URenderer& renderer)
 
 	std::vector<TextBlockData> MainMenuData = {
 		//{L"크레딧", 0, 0},
-		{L"종료", -50, 0},
-		{L"게임시작", -50, 100}
+		{L"종료", -50, -200},
+		{L"게임시작", -50, -150}
 	};
 
 	Widget->Init(MainMenuData);
@@ -58,7 +58,7 @@ void MainMenuState::Init(URenderer& renderer)
 		.GetTextRenderer()
 		->GetDeviceContext();
 
-	// 사각형 렌더러는 한 번만 초기화
+	 //사각형 렌더러는 한 번만 초기화
 	if (!RectRenderer.Initialize(
 		device,
 		context,
@@ -67,7 +67,7 @@ void MainMenuState::Init(URenderer& renderer)
 	{
 		return;
 	}
-
+	
 	UAudioSystem::PlayBGM("Title");
    
 
@@ -75,7 +75,7 @@ void MainMenuState::Init(URenderer& renderer)
     WhiteRect1.Create(
         device,
         12.0f,   // X
-        85.0f,// Y
+		-200.0f,// Y
 		0.7f,//z
         140.0f,   // 가로
         50.0f,   // 세로
@@ -90,7 +90,7 @@ void MainMenuState::Init(URenderer& renderer)
     BlackRect1.Create(
         device,
         12.0f,  // X
-        85.0f,     // Y
+		-200.0f,     // Y
         0.3f,  //z
         135.0f,   // 가로
         43.0f,   // 세로
@@ -105,7 +105,7 @@ void MainMenuState::Init(URenderer& renderer)
     WhiteRect2.Create(
         device,
         12.0f,   // X
-        -15.0f,// Y
+        -150.0f,// Y
         0.7f,//z
         140.0f,   // 가로
         50.0f,   // 세로
@@ -121,7 +121,7 @@ void MainMenuState::Init(URenderer& renderer)
     BlackRect2.Create(
         device,
         12.0f,  // X
-        -15.0f,     // Y
+        -150.0f,     // Y
         0.3f,  //z
         135.0f,   // 가로
         43.0f,   // 세로
@@ -132,6 +132,7 @@ void MainMenuState::Init(URenderer& renderer)
             1.0f
         )
     );
+	
 
 	bar = new UBar();
 	bar->Scale = FVector(600.0f, 150.0f, 1.0f);
@@ -144,16 +145,8 @@ void MainMenuState::Init(URenderer& renderer)
 
 void MainMenuState::Update(float t)
 {
-    WhiteBlinkTimer += t;
-
-    if (WhiteBlinkTimer >= WhiteBlinkInterval)
-    {
-        WhiteBlinkTimer = 0.0f;
-
-        IsWhiteRectVisible =
-            !IsWhiteRectVisible;
-    }
-
+    
+	
 	bar->Location = menuLocation[currentIx];
 	delayCur += t;
 
@@ -237,10 +230,15 @@ void MainMenuState::Render(
 		return;
 	}
 
+	
+	renderer.PrepareBGShader();
+
+	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
 
 	RectRenderer.Render(context, WhiteRect1);
 	RectRenderer.Render(context, WhiteRect2);
 
+	
 
 	RectRenderer.Render(
 		context,
@@ -251,17 +249,16 @@ void MainMenuState::Render(
 		context,
 		BlackRect2
 	);
-
-	renderer.PrepareBGShader();
-
-	renderer.RenderBG(renderer.VertexBufferBG, renderer.NumVerticesQuad, GameManager::GetTexture("Title"));
+	
+	
+	
 	
 	//위젯에 렌더 전달
 	Widget->Render(FontManager::GetInstance().GetTextRenderer());
 
 	renderer.PrepareShader();
 
-	bar->RenderPrimitive(renderer);
+	//bar->RenderPrimitive(renderer);
 }
 
 void MainMenuState::Exit()
