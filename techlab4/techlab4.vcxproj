@@ -116,7 +116,10 @@ xcopy "$(ProjectDir)Image" "$(OutDir)Image" /E /I /Y
 
 xcopy "$(ProjectDir)Audio" "$(OutDir)Audio" /E /I /Y
 
-xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
+xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y
+
+xcopy "$(ProjectDir)*.hlsl" "$(OutDir)" /E /I /Y
+</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">

@@ -53,6 +53,9 @@ public:
 
 	void ResetBall(UBall* Ball);
 
+	void OnDestroyBrick(bool bIsBreaker);
+
+
 private:
 	UBar* bar;
 
@@ -65,4 +68,5 @@ private:
 	int PlayerID = 0;
 	int HP = 0;
 
+	int DestroyedCount = 0;
 };

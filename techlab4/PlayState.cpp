@@ -171,6 +171,15 @@ void PlayState::Update(float t)
 			UBrick* brick = brickMap.GetBrick(i, j);
 			if (brick && brick->BrickLife <= 0)
 			{
+				brick->LastHitPlayer->OnDestroyBrick(true);
+				if (brick->LastHitPlayer->GetPlayerID() == 1)
+				{
+					Players[1]->OnDestroyBrick(false);
+				}
+				else
+				{
+					Players[0]->OnDestroyBrick(false);
+				}
 				Manager.RemovePrimitive(brick->GetHandle());
 				if (brick->Type == 5)
 				{

@@ -25,7 +25,7 @@ namespace Config
 	}
 	namespace Player
 	{
-		const int playerLife = 2;
+		const int playerLife = 5;
 
 	}
 }

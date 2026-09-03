@@ -102,19 +102,19 @@ void GameManager::Update(float t)
 	//2 : Play State로 전환
 	//3 : GameOver State로 전환
 	//4 : Credit State로 전환
-	if (FInput::IsKeyDown(EKeyCode::Num1))
+	if (FInput::IsKeyPressed(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num2))
+	else if (FInput::IsKeyPressed(EKeyCode::Num2))
 	{
 		ChangeState(EGameState::Playing);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num3))
+	else if (FInput::IsKeyPressed(EKeyCode::Num3))
 	{
 		ChangeState(EGameState::GameOver);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num4))
+	else if (FInput::IsKeyPressed(EKeyCode::Num4))
 	{
 		ChangeState(EGameState::Credit);
 	}
