@@ -317,9 +317,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     QueryPerformanceFrequency(&frequency);
 
 
-    URandom::Init();
+    /*URandom::Init();
     UAudioSystem::Init();
-    UParticleSystem::Init();
+    UParticleSystem::Init();*/
 
     gm.Init(&bIsExit);
 

@@ -209,7 +209,7 @@ void PlayState::Update(float t)
 				if (brick->Type == 5)
 				{
 					KingDead(brick);
-					break;
+					return;
 				}
 				else
 					brickMap.EraseBrick(i, j);
