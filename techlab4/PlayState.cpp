@@ -67,7 +67,7 @@ void PlayState::Init(URenderer& renderer)
 	int randomMapidx = URandom::GetInt(1, 5);
 	std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
 	brickMap.LoadMap(mapName);
-
+	//brickMap.LoadMap("map6.txt");
 
 	Players.resize(2);
 	Players[0] = new APlayer();
@@ -307,10 +307,10 @@ void PlayState::KingDead(UBrick* brick)
 	std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID() << std::endl;
 	//TODO:: GAMEOVER 띄워주기
 	UAudioSystem::PlaySFX("KingDead");
-	GameOver();
+	GameOver(brick->LastHitPlayer);
 }
 
-void PlayState::GameOver()
+void PlayState::GameOver(APlayer* player)
 {
 	for (UBall* ball : Balls)
 	{
@@ -331,4 +331,5 @@ void PlayState::GameOver()
 			}
 		}
 	}
+	GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
 }
