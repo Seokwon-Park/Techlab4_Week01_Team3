@@ -15,6 +15,8 @@ struct PS_INPUT
 cbuffer constants : register(b0)
 {
     float4x4 World;
+    float3 Color;
+    float pad;
 }
 
 cbuffer projection : register(b1)
@@ -43,5 +45,5 @@ float4 mainPS(PS_INPUT input) : SV_TARGET
 {
     float4 texColor = tex.Sample(texSampler, input.uv);
 
-    return texColor;
+    return float4(Color, 1.0f) * texColor;
 }

@@ -14,5 +14,7 @@ public:
 	FVector Location;
 	FVector Rotation;
 	FVector Scale;
+
+	FVector Color;
 private:
 };

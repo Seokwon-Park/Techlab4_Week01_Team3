@@ -33,6 +33,8 @@ public:
     FVector Rotation;
     FVector AngularVelocity;
 
+    FVector Color;
+
     static bool bEnableRotation;
     static bool bEnableSplit;
 

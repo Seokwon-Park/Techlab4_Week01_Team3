@@ -21,7 +21,7 @@ void UBar::UpdatePrimitive(float t)
 
 void UBar::RenderPrimitive(URenderer& renderer)
 {
-    renderer.UpdateConstant(Location, FVector(),Scale);
+	renderer.UpdateConstant(Location, FVector(), Scale);
 	renderer.RenderPrimitive(renderer.VertexBufferQuad, renderer.NumVerticesQuad, Texture);
 }
 

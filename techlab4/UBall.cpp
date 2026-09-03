@@ -73,6 +73,15 @@ UBall::~UBall()
 
 void UBall::UpdatePrimitive(float t)
 {
+    if (BallOwner->GetPlayerID() == -1)
+    {
+        Color = FVector(1.0f, 0.15f, 0.25f);
+    }
+    else
+    {
+        Color = FVector(0.1f, 0.55f, 1.0f);  
+    }
+
     if (State == EBallState::Wait) return;
     Location = Location + Velocity * t;
 
@@ -108,7 +117,7 @@ void UBall::UpdatePrimitive(float t)
 
 void UBall::RenderPrimitive(URenderer& renderer)
 {
-    renderer.UpdateConstant(Location, Rotation, Scale);
+    renderer.UpdateConstant(Location, Rotation, Scale, Color);
     renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, Texture);
 }
 

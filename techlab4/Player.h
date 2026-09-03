@@ -55,7 +55,6 @@ public:
 
 	void OnDestroyBrick(bool bIsBreaker);
 
-
 private:
 	UBar* bar;
 

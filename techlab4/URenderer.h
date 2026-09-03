@@ -14,10 +14,9 @@ class URenderer
 public:
 	struct FConstants
 	{
-		FVector Offset;
-		float Scale;
-		FVector Rotation;
-		float Padding;
+		DirectX::XMMATRIX World;
+		FVector Color;
+		float pad;
 	};
 
 	ID3D11Device* Device = nullptr;
@@ -79,7 +78,7 @@ public:
 	void CreateConstantBuffer();
 	void CreateProjectionBuffer();
 	void ReleaseConstantBuffer();
-	void UpdateConstant(FVector Position, FVector Rotation, FVector Scale);
+	void UpdateConstant(FVector Position, FVector Rotation, FVector Scale, FVector Color = FVector(1.0f, 1.0f, 1.0f));
 	void UpdateProjection(float InWidth, float InHeight);
 	void CreateDefaultTexture();
 	void ReleaseDefaultTexture();
