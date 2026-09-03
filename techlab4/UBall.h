@@ -23,6 +23,7 @@ public:
     float Radius;
     float Mass;
     static int TotalNumBalls;
+    UBar* LaunchAngleArrow;
 
     const float leftBorder = -800.0f;
     const float rightBorder = 800.0f;

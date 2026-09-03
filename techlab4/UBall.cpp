@@ -45,6 +45,7 @@ UBall::UBall(const FVector& inLocation, const FVector& inVelocity)
     Mass = Radius;
     Scale = FVector(Radius, Radius, Radius);
 	Location = inLocation;
+    LaunchAngleArrow = new UBar;
 
     float speed = Config::Ball::ballSpeed;
     Velocity.x = inVelocity.x * speed;
