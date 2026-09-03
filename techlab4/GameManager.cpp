@@ -31,6 +31,11 @@ void GameManager::LoadTexture(const char* Name, const char* FileName)
 
 GameManager::GameManager()
 {
+	//처음 시작하면 메인 메뉴
+	CurrentState = new MainMenuState();
+	//CurrentState->Init(*ObjRenderer); 
+
+	//렌더러 생성 여기서??
 }
 
 GameManager::~GameManager()
@@ -78,6 +83,7 @@ void GameManager::Init(bool* bExit)
 	LoadTexture("Title", "Image/Title.jpeg");
 	LoadTexture("Bar", "Image/Bar.png");
 	LoadTexture("BarSero", "Image/BarSero.png");
+	LoadTexture("BrickSero", "Image/BrickSero.png");
 
 	
 	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
@@ -102,19 +108,19 @@ void GameManager::Update(float t)
 	//2 : Play State로 전환
 	//3 : GameOver State로 전환
 	//4 : Credit State로 전환
-	if (FInput::IsKeyDown(EKeyCode::Num1))
+	if (FInput::IsKeyPressed(EKeyCode::Num1))
 	{
 		ChangeState(EGameState::MainMenu);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num2))
+	else if (FInput::IsKeyPressed(EKeyCode::Num2))
 	{
 		ChangeState(EGameState::Playing);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num3))
+	else if (FInput::IsKeyPressed(EKeyCode::Num3))
 	{
 		ChangeState(EGameState::GameOver);
 	}
-	else if (FInput::IsKeyDown(EKeyCode::Num4))
+	else if (FInput::IsKeyPressed(EKeyCode::Num4))
 	{
 		ChangeState(EGameState::Credit);
 	}

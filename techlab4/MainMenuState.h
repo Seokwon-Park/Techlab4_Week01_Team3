@@ -1,6 +1,13 @@
 ﻿#pragma once
 #include "IGameState.h"
+#include "RectRender.h"
+#include "RectBuffer.h"
 #include "Bar.h"
+
+class WidgetBase;
+class URenderer;
+class TextBlock;
+
 class MainMenuState :
     public IGameState
 {
@@ -20,6 +27,24 @@ public:
 	void Pause(bool pPause)override;
 
 	EGameState GetStateType() const override { return EGameState::MainMenu; }
+
+private:
+	//HUD 위젯
+	WidgetBase* Widget;
+
+	//동적 위젯
+	TextBlock* SelectCursor;
+	RectRender RectRenderer;
+
+	RectBuffer BlackRect1 ;
+	RectBuffer BlackRect2;
+	RectBuffer WhiteRect1 ;
+	RectBuffer WhiteRect2;
+
+	// 흰색 상자 깜빡임
+	float WhiteBlinkTimer = 0.0f;
+	float WhiteBlinkInterval = 1.0f;
+	bool IsWhiteRectVisible = true;
 
 	UBar* bar;
 	int currentIx = 0;

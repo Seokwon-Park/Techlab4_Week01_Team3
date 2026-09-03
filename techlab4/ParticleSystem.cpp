@@ -40,8 +40,8 @@ void UParticleSystem::SpawnBurst(const FVector& SpawnLocation, int ParticleCount
 {
 	for (int i = 0; i < ParticleCount; ++i)
 	{
-		float x = URandom::GetFloat(-1.0f, 1.0f);
-		float y = URandom::GetFloat(-1.0f, 1.0f);
+		float x = URandom::GetFloat(-3.0f, 3.0f);
+		float y = URandom::GetFloat(-1.0f, 5.0f);
 
 		FParticle p;
 		p.Position = SpawnLocation;

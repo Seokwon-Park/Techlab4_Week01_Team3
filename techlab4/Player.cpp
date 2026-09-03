@@ -19,7 +19,7 @@ void APlayer::Update(float dt)
 {
 	for (auto Ball : OwnBalls)
 	{
-		Ball->Location = bar->Location + (Config::Bar::barWidth/2 + Ball->Radius) * PlayerID;
+		Ball->Location = bar->Location + (Config::Bar::barWidth / 2 + Ball->Radius) * PlayerID;
 	}
 
 	if (FInput::IsKeyDown(UpKey))
@@ -61,4 +61,22 @@ void APlayer::ResetBall(UBall* Ball)
 	Ball->SetBallOwner(this);
 
 	OwnBalls.push_back(Ball);
+}
+
+void APlayer::OnDestroyBrick(bool bIsBreaker)
+{
+	if (bIsBreaker)
+	{
+		if (Speed < 5000.0f)
+			Speed += 500.0f;
+		if (bar->Scale.y < 300.0f)
+			bar->Scale += FVector(0.0f, 10.0f, 0.0f);
+	}
+	else
+	{
+		if (Speed > 5000.0f)
+			Speed -= 500.0f;
+		if (bar->Scale.y > 100.0f)
+			bar->Scale -= FVector(0.0f, 10.0f, 0.0f);
+	}
 }
