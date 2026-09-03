@@ -91,8 +91,13 @@ void GameManager::Init(bool* bExit)
 	Sounds["BallBrick"] = UAudioSystem::CreateAudioClip("Audio/BallBrick.wav", "BallBrick");
 	Sounds["BallDead"] = UAudioSystem::CreateAudioClip("Audio/BallDead.wav", "BallDead");
 	Sounds["BarBall"] = UAudioSystem::CreateAudioClip("Audio/BarBall.wav", "BarBall");
+	Sounds["BallBar"] = UAudioSystem::CreateAudioClip("Audio/BallBar.wav", "BallBar");
 	Sounds["KingDead"] = UAudioSystem::CreateAudioClip("Audio/KingDead.wav", "KingDead");
 	Sounds["PlayerDamage"] = UAudioSystem::CreateAudioClip("Audio/PlayerDamage.wav", "PlayerDamage");
+	Sounds["Break"] = UAudioSystem::CreateAudioClip("Audio/Break.mp3", "Break");
+	Sounds["EndGame"] = UAudioSystem::CreateAudioClip("Audio/EndGame.mp3", "EndGame");
+	Sounds["MenuSelect"] = UAudioSystem::CreateAudioClip("Audio/MenuSelect.wav", "MenuSelect");
+	Sounds["Pick"] = UAudioSystem::CreateAudioClip("Audio/Pick.wav", "Pick");
 
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
@@ -200,6 +205,8 @@ void GameManager::MakeGameOver(int InWinnerID)
 {
 	//누가 이겼는지 표시 필요함.
 	WinnerID = InWinnerID;
+
+	UAudioSystem::PlaySFX("EndGame");
 
 	ChangeState(EGameState::GameOver);
 }

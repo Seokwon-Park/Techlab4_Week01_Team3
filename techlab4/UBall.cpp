@@ -205,7 +205,7 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
         SetBallOwner(bar->Owner);
         bar->HandleCollision(this);
 
-        UAudioSystem::PlaySFX("BarBall");
+        UAudioSystem::PlaySFX("BallBar");
         return true;
     }
     else

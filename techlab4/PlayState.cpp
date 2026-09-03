@@ -213,6 +213,7 @@ void PlayState::Update(float t)
 				}
 				else
 					brickMap.EraseBrick(i, j);
+				UAudioSystem::PlaySFX("Break");
 			}
 		}
 	}
@@ -340,5 +341,5 @@ void PlayState::GameOver(APlayer* player)
 			}
 		}
 	}
-	GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
+	GameManager::GetInstance().MakeGameOver(player->GetPlayerID());
 }

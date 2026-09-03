@@ -35,21 +35,36 @@ void APlayer::Update(float dt)
 
 	if (FInput::IsKeyPressed(LaunchKey))
 	{
-		while (!OwnBalls.empty())
+		Launch();
+	}
+
+	if (!OwnBalls.empty())
+	{
+		ForceLaunchTimer += dt;
+		if (ForceLaunchTimer >= ForceLaunchLimit)
 		{
-			UBall* ball = OwnBalls.back();
-			ball->SetState(EBallState::Play);
-			float AngleDeg = URandom::GetFloat(30.f, 150.f);       // 30~150도
-			float AngleRad = DirectX::XMConvertToRadians(AngleDeg); // 표준 변환 함수 사용
-
-			FVector RandomDir;
-			RandomDir.x = sinf(AngleRad);
-			RandomDir.y = cosf(AngleRad);
-			RandomDir.z = 0.0f;
-
-			ball->Velocity = RandomDir * Config::Ball::ballSpeed * PlayerID;
-			OwnBalls.pop_back();
+			Launch();
+			ForceLaunchTimer = 0.0f;
 		}
+	}
+}
+
+void APlayer::Launch()
+{
+	while (!OwnBalls.empty())
+	{
+		UBall* ball = OwnBalls.back();
+		ball->SetState(EBallState::Play);
+		float AngleDeg = URandom::GetFloat(30.f, 150.f);       // 30~150도
+		float AngleRad = DirectX::XMConvertToRadians(AngleDeg); // 표준 변환 함수 사용
+
+		FVector RandomDir;
+		RandomDir.x = sinf(AngleRad);
+		RandomDir.y = cosf(AngleRad);
+		RandomDir.z = 0.0f;
+
+		ball->Velocity = RandomDir * Config::Ball::ballSpeed * PlayerID;
+		OwnBalls.pop_back();
 	}
 }
 
