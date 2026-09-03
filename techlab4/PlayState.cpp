@@ -64,10 +64,10 @@ void PlayState::Init(URenderer& renderer)
 	bool bEnableGravity = false;
 
 
-	//int randomMapidx = URandom::GetInt(1, 5);
-	//std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
-	//brickMap.LoadMap(mapName);
-	brickMap.LoadMap("map6.txt");
+	int randomMapidx = URandom::GetInt(1, 5);
+	std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
+	brickMap.LoadMap(mapName);
+	//brickMap.LoadMap("map6.txt");
 
 	Players.resize(2);
 	Players[0] = new APlayer();
