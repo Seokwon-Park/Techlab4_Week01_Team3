@@ -6,7 +6,7 @@ void ULife::UpdatePrimitive(float t)
 
 void ULife::RenderPrimitive(URenderer& renderer)
 {
-    renderer.UpdateConstant(Location, Rotation, Scale);
+    renderer.UpdateConstant(Location, Rotation, Scale, Color);
     renderer.RenderPrimitive(renderer.VertexBufferSphere, renderer.NumVerticesSphere, nullptr);
 }
 

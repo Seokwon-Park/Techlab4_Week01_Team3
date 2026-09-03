@@ -61,7 +61,11 @@ void URenderer::PrepareShader()
 	DeviceContext->VSSetShader(SimpleVertexShader, nullptr, 0);
 	DeviceContext->PSSetShader(SimplePixelShader, nullptr, 0);
 	DeviceContext->IASetInputLayout(SimpleInputLayout);
-	if (ConstantBuffer) DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+	if (ConstantBuffer)
+	{
+		DeviceContext->VSSetConstantBuffers(0, 1, &ConstantBuffer);
+		DeviceContext->PSSetConstantBuffers(0, 1, &ConstantBuffer);
+	}
 	if (ProjectionBuffer) DeviceContext->VSSetConstantBuffers(1, 1, &ProjectionBuffer);
 }
 
@@ -285,7 +289,7 @@ void URenderer::ReleaseVertexBuffer(ID3D11Buffer* vertexBuffer)
 void URenderer::CreateConstantBuffer()
 {
 	D3D11_BUFFER_DESC constantbufferdesc = {};
-	constantbufferdesc.ByteWidth = sizeof(DirectX::XMMATRIX);
+	constantbufferdesc.ByteWidth = sizeof(FConstants);
 	constantbufferdesc.Usage = D3D11_USAGE_DYNAMIC;
 	constantbufferdesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 	constantbufferdesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -310,10 +314,12 @@ void URenderer::ReleaseConstantBuffer()
 	if (ProjectionBuffer) { ProjectionBuffer->Release(); ProjectionBuffer = nullptr; }
 }
 
-void URenderer::UpdateConstant(FVector Position, FVector Rotation, FVector Scale)
+void URenderer::UpdateConstant(FVector Position, FVector Rotation, FVector Scale, FVector Color)
 {
 	if (ConstantBuffer)
 	{
+		FConstants constant;
+
 		DirectX::XMMATRIX translation = DirectX::XMMatrixTranslation(Position.x, Position.y, Position.z);
 		DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(Rotation.x),
 			DirectX::XMConvertToRadians(Rotation.y),
@@ -321,12 +327,12 @@ void URenderer::UpdateConstant(FVector Position, FVector Rotation, FVector Scale
 		DirectX::XMMATRIX scale = DirectX::XMMatrixScaling(Scale.x, Scale.y, Scale.z);
 
 		DirectX::XMMATRIX worldMatrix = scale * rotation * translation;
-		WorldMatrix = DirectX::XMMatrixTranspose(worldMatrix);
-
+		constant.World= DirectX::XMMatrixTranspose(worldMatrix);
+		constant.Color = Color;
 
 		D3D11_MAPPED_SUBRESOURCE mappedResource{};
 		HRESULT hr = DeviceContext->Map(ConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
-		memcpy(mappedResource.pData, &WorldMatrix, sizeof(DirectX::XMMATRIX));
+		memcpy(mappedResource.pData, &constant, sizeof(FConstants));
 
 		DeviceContext->Unmap(ConstantBuffer, 0);
 	}

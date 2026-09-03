@@ -15,7 +15,7 @@ namespace Config
 	namespace Ball
 	{
 		const float ballRadius = 10.0f;
-		const float ballSpeed = 500.0f;
+		const float ballSpeed = 600.0f;
 	}
 	namespace Bar
 	{
@@ -25,7 +25,7 @@ namespace Config
 	}
 	namespace Player
 	{
-		const int playerLife = 5;
+		const int playerLife = 7;
 
 	}
 }

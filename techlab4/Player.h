@@ -51,10 +51,11 @@ public:
 	void Render(URenderer Renderer) { bar->RenderPrimitive(Renderer); }
 	void Update(float dt);
 
+	void Launch();
+
 	void ResetBall(UBall* Ball);
 
 	void OnDestroyBrick(bool bIsBreaker);
-
 
 private:
 	UBar* bar;
@@ -69,4 +70,7 @@ private:
 	int HP = 0;
 
 	int DestroyedCount = 0;
+
+	float ForceLaunchTimer = 0.0f;
+	float ForceLaunchLimit = 5.0f;
 };

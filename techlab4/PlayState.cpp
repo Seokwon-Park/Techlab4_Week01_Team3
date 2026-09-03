@@ -65,7 +65,7 @@ void PlayState::Init(URenderer& renderer)
 
 
 	int randomMapidx = URandom::GetInt(1, 5);
-	std::string mapName = "map" + std::to_string(randomMapidx )+ ".txt";
+	std::string mapName = "map" + std::to_string(randomMapidx) + ".txt";
 	brickMap.LoadMap(mapName);
 	//brickMap.LoadMap("map6.txt");
 
@@ -111,6 +111,15 @@ void PlayState::Init(URenderer& renderer)
 		for (int j = 0; j < Life[i].size(); j++)
 		{
 			Life[i][j] = new ULife();
+			if (Players[i]->GetPlayerID() == -1)
+			{
+				Life[i][j]->Color = FVector(1.0f, 0.15f, 0.25f); 
+			}
+			else
+			{
+				Life[i][j]->Color = FVector(0.1f, 0.55f, 1.0f);
+			}
+
 			Life[i][j]->Location = FVector(730.0f, 0.0f, 0.0f) * -Players[i]->GetPlayerID() +
 				FVector(Config::Ball::ballRadius * 2 * j * Players[i]->GetPlayerID(), 420.0f, 0.0f);
 			Life[i][j]->Scale = FVector(Config::Ball::ballRadius, Config::Ball::ballRadius, Config::Ball::ballRadius);
@@ -200,10 +209,11 @@ void PlayState::Update(float t)
 				if (brick->Type == 5)
 				{
 					KingDead(brick);
-					break;
+					return;
 				}
 				else
 					brickMap.EraseBrick(i, j);
+				UAudioSystem::PlaySFX("Break");
 			}
 		}
 	}
@@ -331,5 +341,5 @@ void PlayState::GameOver(APlayer* player)
 			}
 		}
 	}
-	GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
+	GameManager::GetInstance().MakeGameOver(player->GetPlayerID());
 }
