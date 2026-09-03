@@ -1,6 +1,9 @@
 ﻿#pragma once
 #include "IGameState.h"
 
+class URenderer;
+class WidgetBase;
+
 class GameOverState :
     public IGameState
 {
@@ -20,5 +23,10 @@ public:
 	void Pause(bool pPause)override;
 
 	EGameState GetStateType() const override { return EGameState::GameOver; }
+
+private:
+	WidgetBase* Widget;
+
+	float SumTime = 0.f;
 };
 

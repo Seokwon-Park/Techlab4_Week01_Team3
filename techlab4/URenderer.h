@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #pragma once
 
 #include <windows.h>
@@ -7,6 +7,7 @@
 #include "FVertexSimple.h"
 #include "Texture2D.h"
 #include <DirectXMath.h>
+
 
 class URenderer
 {
@@ -85,4 +86,13 @@ public:
 
 
 	FTexture2D* CreateTexture2D(const FTexture2DData& Data);
+
+    //텍스트 렌더러에서 공유할 것들
+    ID3D11Device* GetDevice() const { return Device; }
+    ID3D11DeviceContext* GetDeviceContext() const { return DeviceContext; }
+    IDXGISwapChain* GetSwapChain() const { return SwapChain; }
+    ID3D11Texture2D* GetFrameBuffer() const { return FrameBuffer; }
+    ID3D11RenderTargetView* GetFrameBufferRTV() const { return FrameBufferRTV; }
+    D3D11_VIEWPORT GetViewportInfo() const { return ViewportInfo; }
+
 };

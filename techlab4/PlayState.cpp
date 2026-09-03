@@ -1,4 +1,8 @@
 ﻿#include "PlayState.h"
+#include "GameManager.h"
+#include "EGameState.h"
+#include "WidgetBase.h"
+#include "FontManager.h"
 #include"Input.h"
 
 #include <iostream>
@@ -6,6 +10,7 @@
 
 PlayState::PlayState()
 {
+	Widget = nullptr;
 }
 
 PlayState::~PlayState()
@@ -15,6 +20,17 @@ PlayState::~PlayState()
 void PlayState::Init(URenderer& renderer)
 {
 	std::cout << "this is PlayState" << std::endl;
+
+	Widget = new WidgetBase();
+
+	std::vector<TextBlockData> PlayStateData = {
+		{L"HP", -790, 436},
+		{L"Player1", -790, 406},
+		{L"HP", 750, 436},
+		{L"Player2", 690, 406},
+	};
+
+	Widget->Init(PlayStateData);
 
 	UAudioSystem::PlayBGM(GameManager::GetAudioClip("BGM"));
 	UAudioSystem::SetBGMVolume(0.1f);
@@ -226,9 +242,22 @@ void PlayState::Update(float t)
 	}
 }
 
+//void PlayState::Render(URenderer& renderer)
+//{
+//
+//	for (APlayer* player : Players)
+//	{
+//		player->Render(renderer);
+//	}
+//	UParticleSystem::Render(renderer);
+//	for (int i = 0; i < Manager.Size; ++i)
+//	{
+//		Manager.Data[i]->RenderPrimitive(renderer);
+//	}
+//}
+
 void PlayState::Render(URenderer& renderer)
 {
-
 	for (APlayer* player : Players)
 	{
 		player->Render(renderer);
@@ -238,10 +267,20 @@ void PlayState::Render(URenderer& renderer)
 	{
 		Manager.Data[i]->RenderPrimitive(renderer);
 	}
+
+	if (!Widget) return;
+
+	//위젯에 렌더 전달
+	Widget->Render(FontManager::GetInstance().GetTextRenderer());
 }
 
 void PlayState::Exit()
 {
+	if (Widget)
+	{
+		Widget->Release();
+	}
+
 	Manager.Release();
 	for (int i = 0; i < Players.size(); i++)
 	{

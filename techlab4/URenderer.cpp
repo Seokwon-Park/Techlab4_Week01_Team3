@@ -44,12 +44,16 @@ void URenderer::Create(HWND hWindow)
 
 void URenderer::Prepare()
 {
-	DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, nullptr);
 	DeviceContext->RSSetViewports(1, &ViewportInfo);
 	DeviceContext->RSSetState(RasterizerState);
-	DeviceContext->OMSetRenderTargets(1, &FrameBufferRTV, nullptr);
+	
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
 	DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	
+	
+	
 }
 
 void URenderer::PrepareShader()
@@ -207,7 +211,9 @@ void URenderer::Release()
 
 void URenderer::SwapBuffer()
 {
-	SwapChain->Present(1, 0);
+	 SwapChain->Present(1, 0);
+
+	
 }
 
 void URenderer::CreateShader()

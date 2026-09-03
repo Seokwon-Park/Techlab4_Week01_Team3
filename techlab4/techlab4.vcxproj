@@ -112,11 +112,14 @@
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(ProjectDir)ThirdParty\FMOD\lib\fmodL.dll" "$(TargetDir)"
+
 xcopy "$(ProjectDir)Image" "$(OutDir)Image" /E /I /Y
 
 xcopy "$(ProjectDir)Audio" "$(OutDir)Audio" /E /I /Y
 
 xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y
+
+xcopy "$(ProjectDir)Resource" "$(OutDir)Resource" /E /I /Y
 
 xcopy "$(ProjectDir)*.hlsl" "$(OutDir)" /E /I /Y
 </Command>
@@ -151,6 +154,11 @@ xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     <ClInclude Include="AudioClip.h" />
     <ClInclude Include="AudioSystem.h" />
     <ClInclude Include="BallManager.h" />
+    <ClInclude Include="FFont.h" />
+    <ClInclude Include="FGame.h" />
+    <ClInclude Include="FontManager.h" />
+    <ClInclude Include="FTextBuffer.h" />
+    <ClInclude Include="FTextRenderer.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BrickMap.h" />
     <ClInclude Include="Config.h" />
@@ -179,14 +187,24 @@ xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     <ClInclude Include="PlayState.h" />
     <ClInclude Include="PrimitiveManager.h" />
     <ClInclude Include="Random.h" />
+    <ClInclude Include="RectBuffer.h" />
+    <ClInclude Include="RectRender.h" />
     <ClInclude Include="Sphere.h" />
+    <ClInclude Include="TextBlock.h" />
     <ClInclude Include="Texture2D.h" />
     <ClInclude Include="UBall.h" />
     <ClInclude Include="UBrick.h" />
     <ClInclude Include="UPrimitive.h" />
     <ClInclude Include="URenderer.h" />
+    <ClInclude Include="Util.h" />
+    <ClInclude Include="WidgetBase.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FFont.cpp" />
+    <ClCompile Include="FGame.cpp" />
+    <ClCompile Include="FontManager.cpp" />
+    <ClCompile Include="FTextBuffer.cpp" />
+    <ClCompile Include="FTextRenderer.cpp" />
     <ClCompile Include="AudioClip.cpp" />
     <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="Bar.cpp" />
@@ -210,12 +228,22 @@ xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     <ClCompile Include="ParticleSystem.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayState.cpp" />
+    <ClCompile Include="RectBuffer.cpp" />
+    <ClCompile Include="RectRender.cpp" />
+    <ClCompile Include="TextBlock.cpp" />
     <ClCompile Include="Texture2D.cpp" />
     <ClCompile Include="UBall.cpp" />
     <ClCompile Include="UBrick.cpp" />
     <ClCompile Include="URenderer.cpp" />
+    <ClCompile Include="WidgetBase.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="FontShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="RectShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="ShaderBG.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -223,6 +251,12 @@ xcopy "$(ProjectDir)Map" "$(OutDir)Map" /E /I /Y</Command>
     <FxCompile Include="ShaderW0.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="TextPixelShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="TextVertexShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

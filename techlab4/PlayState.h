@@ -14,6 +14,9 @@
 #include "Random.h"
 #include <string>
 
+class URenderer;
+class WidgetBase;
+
 class PlayState :
     public IGameState
 {
@@ -52,6 +55,9 @@ public:
 private:
 	//Update, Render 정지를 위해
 	bool IsPause = false;
+
+	//위젯
+	WidgetBase* Widget;
 	float playerSpeed;
 
 	bool bIsStateChanged = false;
