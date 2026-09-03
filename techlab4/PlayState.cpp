@@ -37,11 +37,11 @@ void PlayState::Init(URenderer& renderer)
 
 	std::vector<std::string> BrickColors =
 	{
-		"Cyan",
+		"Orange",
 		"Yellow",
 		"Brown",
 		"Lime",
-		"Orange",
+		"Cyan",
 		"Red",
 	};
 
@@ -64,7 +64,7 @@ void PlayState::Init(URenderer& renderer)
 	bool bEnableGravity = false;
 
 
-	int randomMapidx = URandom::GetInt(1, 5);
+	int randomMapidx = URandom::GetInt(1, 11);
 	std::string mapName = "map" + std::to_string(randomMapidx) + ".txt";
 	brickMap.LoadMap(mapName);
 	//brickMap.LoadMap("map6.txt");
