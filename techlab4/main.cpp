@@ -280,8 +280,25 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     renderer.CreateBGBuffer();
     renderer.UpdateProjection(Config::Window::windowHeight, (float)Config::Window::windowWidth / (float)Config::Window::windowHeight);
 
+    //Font Manager 초기화
+    ID3D11Device* TempDevice = renderer.GetDevice();
+    ID3D11DeviceContext* TempDeviceContext = renderer.GetDeviceContext();
+
+    //텍스트 렌더러
+    FTextRenderer TextRenderer;
+    FontManager::GetInstance().SetTextRenderer(&TextRenderer);
+    FontManager::GetInstance().SetFntFilePath("Resource\\Text\\Hangle_Eng_Num.fnt");
+    FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\Hangle_Eng_Num_0.tga");
+    FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, Config::Window::windowWidth, Config::Window::windowHeight);
+
+
+    UAudioSystem::Init();
+
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
+
+    URandom::Init();
+    UParticleSystem::Init();
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
