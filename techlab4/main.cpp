@@ -9,6 +9,9 @@
 #include "ImGui/imgui_impl_dx11.h"
 #include "imGui/imgui_impl_win32.h"
 
+#include <imm.h>
+#pragma comment(lib, "imm32.lib")
+
 #include "URenderer.h"
 #include "UBall.h"
 #include "PrimitiveManager.h"
@@ -126,6 +129,8 @@ int main()
 
     if (!hWnd)
         return -1;
+
+    ImmAssociateContext(hWnd, NULL);
 
     // 3. Window 표시
     ShowWindow(hWnd, SW_SHOW);
