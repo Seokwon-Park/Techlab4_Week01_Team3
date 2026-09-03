@@ -31,6 +31,11 @@ void GameManager::LoadTexture(const char* Name, const char* FileName)
 
 GameManager::GameManager()
 {
+	//처음 시작하면 메인 메뉴
+	CurrentState = new MainMenuState();
+	//CurrentState->Init(*ObjRenderer); 
+
+	//렌더러 생성 여기서??
 }
 
 GameManager::~GameManager()
@@ -78,6 +83,7 @@ void GameManager::Init(bool* bExit)
 	LoadTexture("Title", "Image/Title.jpeg");
 	LoadTexture("Bar", "Image/Bar.png");
 	LoadTexture("BarSero", "Image/BarSero.png");
+	LoadTexture("BrickSero", "Image/BrickSero.png");
 
 	
 	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
