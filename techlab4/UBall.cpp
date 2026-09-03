@@ -68,6 +68,7 @@ UBall::UBall(const FVector& inLocation, const FVector& inVelocity)
 
 UBall::~UBall()
 {
+    delete LaunchAngleArrow;
     TotalNumBalls--;
 }
 
