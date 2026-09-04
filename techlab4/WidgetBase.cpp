@@ -4,7 +4,6 @@
 #include "FTextRenderer.h"
 #include "GameManager.h"
 
-#include "AudioSystem.h"
 
 #include <iostream>
 
@@ -84,7 +83,6 @@ void WidgetBase::AddTextBlock(TextBlock* NewBlock, TextBlockData& BlockData)
 
 void WidgetBase::UpdateSelectedCursor(int plusindex)
 {
-	UAudioSystem::PlaySFX("MenuSelect");
 	//Blocks[2]
 	//Blocks[SelectedIndex]->SetOffset(0.f, 0.f);
 	SelectedIndex = SelectedIndex == 0 ? 1 : 0;
@@ -96,7 +94,6 @@ void WidgetBase::UpdateSelectedCursor(int plusindex)
 
 void WidgetBase::ClickMainMenuSpaceBar()
 {
-	UAudioSystem::PlaySFX("Pick");
 	if (SelectedIndex == 0)
 	{
 		GameManager::GetInstance().ChangeState(EGameState::Playing);

@@ -5,8 +5,6 @@
 #include "Player.h"
 #include "Config.h"
 
-#include "AudioSystem.h"
-
 #include <iostream>
 
 int UBall::TotalNumBalls = 0;
@@ -205,7 +203,6 @@ bool UBall::HandleCollisionWithBar(UBar* bar)
         SetBallOwner(bar->Owner);
         bar->HandleCollision(this);
 
-        UAudioSystem::PlaySFX("BallBar");
         return true;
     }
     else
@@ -235,7 +232,6 @@ bool UBall::HandleCollisionWithBrick(UBrick* brick)
         }
 		brick->HandleCollision(this);
 
-        UAudioSystem::PlaySFX("BallBrick");
         return true;
     }
     else

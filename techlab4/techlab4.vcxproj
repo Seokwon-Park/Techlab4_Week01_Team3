@@ -155,8 +155,6 @@ xcopy "$(ProjectDir)*.hlsl" "$(OutDir)" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="AudioClip.h" />
-    <ClInclude Include="AudioSystem.h" />
     <ClInclude Include="BallManager.h" />
     <ClInclude Include="FFont.h" />
     <ClInclude Include="FGame.h" />
@@ -209,8 +207,6 @@ xcopy "$(ProjectDir)*.hlsl" "$(OutDir)" /E /I /Y</Command>
     <ClCompile Include="FontManager.cpp" />
     <ClCompile Include="FTextBuffer.cpp" />
     <ClCompile Include="FTextRenderer.cpp" />
-    <ClCompile Include="AudioClip.cpp" />
-    <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="Bar.cpp" />
     <ClCompile Include="BrickMap.cpp" />
     <ClCompile Include="CreditState.cpp" />

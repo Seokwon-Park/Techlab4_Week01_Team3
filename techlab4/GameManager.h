@@ -2,7 +2,6 @@
 #include "EGameState.h"
 
 #include "Texture2D.h"
-#include "AudioClip.h"
 #include <unordered_map>
 #include <string>
 
@@ -52,15 +51,6 @@ public:
 		return nullptr;
 	};
 
-	inline static FAudioClip* GetAudioClip(const char* Name)
-	{
-		auto itr = GetInstance().Sounds.find(Name);
-		if (itr != GetInstance().Sounds.end())
-		{
-			return itr->second;
-		}
-		return nullptr;
-	};
 	int GetWinnerID() const { return WinnerID; }
 
 	void Shutdown() { *bIsExit = true; }
@@ -80,7 +70,6 @@ private:
 	int WinnerID = 0;
 
 	std::unordered_map<std::string, FTexture2D*> Textures;
-	std::unordered_map<std::string, FAudioClip*> Sounds;
 
 	bool* bIsExit;
 };

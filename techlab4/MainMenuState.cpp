@@ -67,7 +67,6 @@ void MainMenuState::Init(URenderer& renderer)
 		return;
 	}
 	
-	UAudioSystem::PlayBGM("Title");
 
     //  흰색 사각형
     WhiteRect1.Create(

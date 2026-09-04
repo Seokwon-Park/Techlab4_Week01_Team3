@@ -6,7 +6,6 @@
 #include"Input.h"
 
 #include <iostream>
-#include "AudioSystem.h"
 
 PlayState::PlayState()
 {
@@ -31,9 +30,6 @@ void PlayState::Init(URenderer& renderer)
 	};
 
 	Widget->Init(PlayStateData);
-
-	UAudioSystem::PlayBGM(GameManager::GetAudioClip("BGM"));
-	UAudioSystem::SetBGMVolume(0.1f);
 
 	std::vector<std::string> BrickColors =
 	{
@@ -182,7 +178,6 @@ void PlayState::Update(float t)
 		if (player->GetHP() <= 0)
 		{
 			GameManager::GetInstance().MakeGameOver(player->GetPlayerID() * -1);
-			UAudioSystem::PlaySFX("PlayerDamage");
 			return;
 		}
 		player->Update(t);
@@ -213,7 +208,6 @@ void PlayState::Update(float t)
 				}
 				else
 					brickMap.EraseBrick(i, j);
-				UAudioSystem::PlaySFX("Break");
 			}
 		}
 	}
@@ -238,7 +232,6 @@ void PlayState::Update(float t)
 			delete Life[0].back();
 			Life[0].pop_back();
 			Players[0]->ResetBall(Ball);
-			UAudioSystem::PlaySFX("BallDead");
 		}
 		else if (Ball->Location.x + Ball->Radius > 800.0f)
 		{
@@ -247,7 +240,6 @@ void PlayState::Update(float t)
 			delete Life[1].back();
 			Life[1].pop_back();
 			Players[1]->ResetBall(Ball);
-			UAudioSystem::PlaySFX("BallDead");
 		}
 	}
 }
@@ -316,7 +308,6 @@ void PlayState::KingDead(UBrick* brick)
 	std::cout << "King is Dead" << std::endl;
 	std::cout << "king slayer ID " << brick->LastHitPlayer->GetPlayerID() << std::endl;
 	//TODO:: GAMEOVER 띄워주기
-	UAudioSystem::PlaySFX("KingDead");
 	GameOver(brick->LastHitPlayer);
 }
 

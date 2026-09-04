@@ -20,7 +20,6 @@
 #include "Bar.h"
 #include "Input.h"
 #include "UBrick.h"
-#include "AudioSystem.h"
 #include "ParticleSystem.h"
 #include "FTextRenderer.h"
 #include "GameManager.h"
@@ -160,8 +159,6 @@ int main()
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, Config::Window::windowWidth, Config::Window::windowHeight);
 
 
-    UAudioSystem::Init();
-
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
 
@@ -236,7 +233,6 @@ int main()
             if (elapsedTime >= targetFrameTime) break;
         } while (true);
     }
-    UAudioSystem::Shutdown();
 
     // 종료 정리
     //ballMng.Release();
@@ -290,9 +286,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     FontManager::GetInstance().SetFntFilePath("Resource\\Text\\Hangle_Eng_Num.fnt");
     FontManager::GetInstance().SetSingleFontTextureFilePath("Resource\\Text\\Hangle_Eng_Num_0.tga");
     FontManager::GetInstance().Initialize(TempDevice, TempDeviceContext, Config::Window::windowWidth, Config::Window::windowHeight);
-
-
-    UAudioSystem::Init();
 
     //게임 매니저에 렌더러 넘겨주기.
     GameManager::GetInstance().SetObjRenderer(&renderer);
@@ -369,7 +362,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             if (elapsedTime >= targetFrameTime) break;
         } while (true);
     }
-    UAudioSystem::Shutdown();
 
     // 종료 정리
     //ballMng.Release();

@@ -87,12 +87,6 @@
     <ClInclude Include="FGame.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="AudioClip.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="AudioSystem.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="FontManager.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -210,12 +204,6 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="FontManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="AudioClip.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="AudioSystem.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Bar.cpp">

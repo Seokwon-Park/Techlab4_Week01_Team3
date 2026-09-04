@@ -85,20 +85,6 @@ void GameManager::Init(bool* bExit)
 	LoadTexture("BarSero", "Image/BarSero.png");
 	LoadTexture("BrickSero", "Image/BrickSero.png");
 
-	
-	Sounds["BGM"] = UAudioSystem::CreateAudioClip("Audio/BGM.mp3", "BGM");
-	Sounds["Title"] = UAudioSystem::CreateAudioClip("Audio/Title.mp3", "Title");
-	Sounds["BallBrick"] = UAudioSystem::CreateAudioClip("Audio/BallBrick.wav", "BallBrick");
-	Sounds["BallDead"] = UAudioSystem::CreateAudioClip("Audio/BallDead.wav", "BallDead");
-	Sounds["BarBall"] = UAudioSystem::CreateAudioClip("Audio/BarBall.wav", "BarBall");
-	Sounds["BallBar"] = UAudioSystem::CreateAudioClip("Audio/BallBar.wav", "BallBar");
-	Sounds["KingDead"] = UAudioSystem::CreateAudioClip("Audio/KingDead.wav", "KingDead");
-	Sounds["PlayerDamage"] = UAudioSystem::CreateAudioClip("Audio/PlayerDamage.wav", "PlayerDamage");
-	Sounds["Break"] = UAudioSystem::CreateAudioClip("Audio/Break.mp3", "Break");
-	Sounds["EndGame"] = UAudioSystem::CreateAudioClip("Audio/EndGame.mp3", "EndGame");
-	Sounds["MenuSelect"] = UAudioSystem::CreateAudioClip("Audio/MenuSelect.wav", "MenuSelect");
-	Sounds["Pick"] = UAudioSystem::CreateAudioClip("Audio/Pick.wav", "Pick");
-
 	//처음 시작하면 메인 메뉴
 	CurrentState = new MainMenuState();
 	CurrentState->Init(*ObjRenderer);
@@ -134,7 +120,6 @@ void GameManager::Update(float t)
 	CurrentState->Update(t);
 
 	UParticleSystem::Update(t);
-	UAudioSystem::Update();
 
 }
 
@@ -165,7 +150,6 @@ void GameManager::ChangeState(EGameState NewState)
 		printf("Current State is %s, New State is %s\n", ToString(CurrentState->GetStateType()), ToString(NewState));
 		//존재한다면 Exit 호출
 		CurrentState->Exit();
-		UAudioSystem::StopBGM();
 
 		//Current State 제거
 		delete CurrentState;
@@ -205,8 +189,6 @@ void GameManager::MakeGameOver(int InWinnerID)
 {
 	//누가 이겼는지 표시 필요함.
 	WinnerID = InWinnerID;
-
-	UAudioSystem::PlaySFX("EndGame");
 
 	ChangeState(EGameState::GameOver);
 }
